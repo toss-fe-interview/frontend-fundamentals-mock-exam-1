@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Assets,
   Border,
@@ -10,19 +11,107 @@ import {
   Tab,
   TextField,
 } from 'tosslib';
+import { http, isHttpError } from 'tosslib';
+
+type SavingsProduct = Array<{
+  annualRate: number;
+  availableTerms: number;
+  id: string;
+  maxMonthlyAmount: number;
+  minMonthlyAmount: number;
+  name: string;
+}>;
 
 export function SavingsCalculatorPage() {
+  useEffect(() => {
+    getSavingsProducts();
+  }, []);
+
+  //  목표금액, 월 납입액, 저축기간, 선택한 상품, 필터링된 상품
+  const [targetAmount, setTargetAmount] = useState<any>(null);
+  const [monthlyAmount, setMonthlyAmount] = useState<any>(null);
+  const [term, setTerm] = useState<any>(null);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [filteredProducts, setFilteredProducts] = useState<SavingsProduct[]>([]);
+
+  const savingsProductsRef = useRef<SavingsProduct[]>([]);
+
+  const getSavingsProducts = async () => {
+    const res = await http.get<SavingsProduct[]>('/api/savings-products');
+    // console.log(res);
+    savingsProductsRef.current = res.map(prod => {
+      return {
+        annualRate: prod.annualRate,
+        availableTerms: prod.availableTerms,
+        id: prod.id,
+        maxMonthlyAmount: prod.maxMonthlyAmount,
+        minMonthlyAmount: prod.minMonthlyAmount,
+        name: prod.name,
+      };
+    });
+
+    // console.log(savingsProductsRef.current);
+
+    try {
+    } catch (e) {
+      if (isHttpError(e)) {
+        console.log(e.message);
+      }
+    }
+  };
+
+  const formattedPriceUnit = (price: number) => {
+    return price.toLocaleString('ko-KR');
+  };
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={
+          targetAmount !== null
+            ? formattedPriceUnit(
+                Number(targetAmount)
+                  .toString()
+                  .replace(/[^0-9]/g, '')
+              )
+            : ''
+        }
+        onKeyDown={e => {
+          // 입력값에서 숫자만 추출
+          const onlyNumber = e.target.value.replace(/[^0-9]/g, '');
+          setTargetAmount(onlyNumber);
+        }}
+        onBlur={e => {
+          // 포커스 아웃 시 실제 값(숫자) set
+          setTargetAmount(e.target.value.replace(/[^0-9]/g, ''));
+        }}
+        inputMode="numeric"
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        onChange={e => {
+          setMonthlyAmount(e.target.value);
+        }}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={term}
+        onChange={value => {
+          setTerm(value);
+        }}
+      >
         <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
@@ -41,7 +130,26 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <ListRow
+      {savingsProductsRef.current.map(prod => (
+        <ListRow
+          contents={
+            <ListRow.Texts
+              type="3RowTypeA"
+              top={prod.name}
+              topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+              middle={`연 이자율: ${prod.annualRate}%`}
+              middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+              bottom={`${formattedPriceUnit(prod.minMonthlyAmount)}원 ~ ${formattedPriceUnit(prod.maxMonthlyAmount)}원 | ${prod.availableTerms}개월`}
+              bottomProps={{ fontSize: 13, color: colors.grey600 }}
+            />
+          }
+          onClick={() => {
+            setSelectedProduct(prod);
+          }}
+        />
+      ))}
+
+      {/* <ListRow
         contents={
           <ListRow.Texts
             type="3RowTypeA"
@@ -69,7 +177,7 @@ export function SavingsCalculatorPage() {
           />
         }
         onClick={() => {}}
-      />
+      /> */}
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
