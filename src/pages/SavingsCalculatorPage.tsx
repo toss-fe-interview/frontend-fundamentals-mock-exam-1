@@ -209,7 +209,8 @@ export function SavingsCalculatorPage() {
               onClick={() => handleSelectedProduct(prod)}
             />
           ))
-        : filteredProducts.length > 0 &&
+        : isSelectedTab === 'products' &&
+          filteredProducts.length > 0 &&
           filteredProducts.map(prod => (
             <ListRow
               key={prod.id}
