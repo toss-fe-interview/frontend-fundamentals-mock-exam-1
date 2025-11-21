@@ -41,6 +41,12 @@ export function SavingsCalculatorPage() {
 
   const [isSelectedTab, setIsSelectedTab] = useState<'products' | 'results'>('products');
 
+  // 계산결과탭 상태모음
+  const [expectedProfit, setExpectedProfit] = useState<any>(null);
+  const [difference, setDifference] = useState<any>(null);
+  const [recommendedMonthlyAmount, setRecommendedMonthlyAmount] = useState<any>(null);
+  const [recommendedProducts, setRecommendedProducts] = useState<any>([]);
+
   const getSavingsProducts = async () => {
     try {
       const res = await http.get<SavingsProduct[]>('/api/savings-products');
@@ -135,6 +141,54 @@ export function SavingsCalculatorPage() {
   const handleSelectedTab = () => {
     setIsSelectedTab(prev => (prev === 'products' ? 'results' : 'products'));
   };
+
+  // 계산결과탭 함수모음
+  const calculateExpectedProfit = () => {
+    const { annualRate, availableTerms, maxMonthlyAmount, minMonthlyAmount } = selectedProduct;
+    const expectedProfit = monthlyAmount * term * (1 + annualRate * 0.5);
+    setExpectedProfit(expectedProfit);
+    // annualRate: 3.2;
+    // availableTerms: 12;
+    // id: 'savings-001';
+    // maxMonthlyAmount: 500000;
+    // minMonthlyAmount: 10000;
+    // name: '기본 정기적금';
+  };
+  const calculateDifference = (expectedProfit: number) => {
+    const difference = targetAmount - expectedProfit;
+    setDifference(difference);
+  };
+  const calculateRecommendedMonthlyAmount = () => {
+    const recommendedMonthlyAmount = targetAmount / (term * (1 + annualRate * 0.5));
+    const ceilRecommendedMonthlyAmount = Math.ceil(recommendedMonthlyAmount / 1000) * 1000;
+    setRecommendedMonthlyAmount(ceilRecommendedMonthlyAmount);
+  };
+
+  const recommendedProductsBasedOnCalculation = () => {
+    const recommendedProducts = savingsProductsRef.current
+      .filter(prod => {
+        return prod.maxMonthlyAmount >= recommendedMonthlyAmount;
+      })
+      .sort((a, b) => a.annualRate - b.annualRate)
+      .slice(0, 3);
+    console.log(recommendedProducts);
+
+    if (recommendedProducts.includes(selectedProduct)) {
+      // 아이콘 유지
+      console.log('아이콘 유지 로직이 필요');
+    }
+
+    setRecommendedProducts(recommendedProducts);
+  };
+
+  useEffect(() => {
+    if (isSelectedTab === 'results') {
+      calculateExpectedProfit();
+      calculateDifference(expectedProfit);
+      calculateRecommendedMonthlyAmount();
+      recommendedProductsBasedOnCalculation();
+    }
+  }, [isSelectedTab]);
 
   return (
     <>
@@ -244,7 +298,7 @@ export function SavingsCalculatorPage() {
                 type="2RowTypeA"
                 top="예상 수익 금액"
                 topProps={{ color: colors.grey600 }}
-                bottom={`1,000,000원`}
+                bottom={formattedPriceUnit(expectedProfit)}
                 bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
               />
             }
@@ -255,7 +309,7 @@ export function SavingsCalculatorPage() {
                 type="2RowTypeA"
                 top="목표 금액과의 차이"
                 topProps={{ color: colors.grey600 }}
-                bottom={`-500,000원`}
+                bottom={formattedPriceUnit(difference)}
                 bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
               />
             }
@@ -266,7 +320,7 @@ export function SavingsCalculatorPage() {
                 type="2RowTypeA"
                 top="추천 월 납입 금액"
                 topProps={{ color: colors.grey600 }}
-                bottom={`100,000원`}
+                bottom={formattedPriceUnit(recommendedMonthlyAmount)}
                 bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
               />
             }
