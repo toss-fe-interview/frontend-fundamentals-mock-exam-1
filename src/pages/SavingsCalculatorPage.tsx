@@ -10,17 +10,18 @@ import {
   Spacing,
   Tab,
   TextField,
+  http,
+  isHttpError,
 } from 'tosslib';
-import { http, isHttpError } from 'tosslib';
 
-type SavingsProduct = Array<{
+type SavingsProduct = {
   annualRate: number;
   availableTerms: number;
   id: string;
   maxMonthlyAmount: number;
   minMonthlyAmount: number;
   name: string;
-}>;
+};
 
 export function SavingsCalculatorPage() {
   useEffect(() => {
@@ -37,22 +38,22 @@ export function SavingsCalculatorPage() {
   const savingsProductsRef = useRef<SavingsProduct[]>([]);
 
   const getSavingsProducts = async () => {
-    const res = await http.get<SavingsProduct[]>('/api/savings-products');
-    // console.log(res);
-    savingsProductsRef.current = res.map(prod => {
-      return {
-        annualRate: prod.annualRate,
-        availableTerms: prod.availableTerms,
-        id: prod.id,
-        maxMonthlyAmount: prod.maxMonthlyAmount,
-        minMonthlyAmount: prod.minMonthlyAmount,
-        name: prod.name,
-      };
-    });
-
-    // console.log(savingsProductsRef.current);
-
     try {
+      const res = await http.get<SavingsProduct[]>('/api/savings-products');
+      // console.log(res);
+      savingsProductsRef.current = res.map(prod => {
+        return {
+          annualRate: prod.annualRate,
+          availableTerms: prod.availableTerms,
+          id: prod.id,
+          maxMonthlyAmount: prod.maxMonthlyAmount,
+          minMonthlyAmount: prod.minMonthlyAmount,
+          name: prod.name,
+        };
+      });
+
+      // console.log(savingsProductsRef.current);
+      filterProducts();
     } catch (e) {
       if (isHttpError(e)) {
         console.log(e.message);
@@ -64,35 +65,65 @@ export function SavingsCalculatorPage() {
     return price.toLocaleString('ko-KR');
   };
 
+  const filterProducts = () => {
+    const hasFilter = (monthlyAmount !== null && monthlyAmount !== '') || term !== null;
+
+    if (!hasFilter) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    const filteredProducts = savingsProductsRef.current.filter(prod => {
+      const monthlyAmountNum = Number(monthlyAmount);
+      const termNum = Number(term);
+
+      const matchesMonthlyAmount =
+        monthlyAmount === null ||
+        monthlyAmount === '' ||
+        (prod.minMonthlyAmount <= monthlyAmountNum && prod.maxMonthlyAmount >= monthlyAmountNum);
+      const matchesTerm = term === null || prod.availableTerms === termNum;
+
+      return matchesMonthlyAmount && matchesTerm;
+    });
+    setFilteredProducts(filteredProducts);
+  };
+
+  useEffect(() => {
+    if (savingsProductsRef.current.length > 0) {
+      const hasFilter = (monthlyAmount !== null && monthlyAmount !== '') || term !== null;
+
+      if (!hasFilter) {
+        setFilteredProducts([]);
+        return;
+      }
+
+      const filtered = savingsProductsRef.current.filter(prod => {
+        const monthlyAmountNum = Number(monthlyAmount);
+        const termNum = Number(term);
+
+        const matchesMonthlyAmount =
+          monthlyAmount === null ||
+          monthlyAmount === '' ||
+          (prod.minMonthlyAmount <= monthlyAmountNum && prod.maxMonthlyAmount >= monthlyAmountNum);
+        const matchesTerm = term === null || prod.availableTerms === termNum;
+
+        return matchesMonthlyAmount && matchesTerm;
+      });
+      setFilteredProducts(filtered);
+    }
+  }, [monthlyAmount, term]);
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
-
       <Spacing size={16} />
-
       <TextField
         label="목표 금액"
         placeholder="목표 금액을 입력하세요"
         suffix="원"
-        value={
-          targetAmount !== null
-            ? formattedPriceUnit(
-                Number(targetAmount)
-                  .toString()
-                  .replace(/[^0-9]/g, '')
-              )
-            : ''
-        }
-        onKeyDown={e => {
-          // 입력값에서 숫자만 추출
-          const onlyNumber = e.target.value.replace(/[^0-9]/g, '');
-          setTargetAmount(onlyNumber);
+        onChange={value => {
+          setTargetAmount(value);
         }}
-        onBlur={e => {
-          // 포커스 아웃 시 실제 값(숫자) set
-          setTargetAmount(e.target.value.replace(/[^0-9]/g, ''));
-        }}
-        inputMode="numeric"
       />
       <Spacing size={16} />
       <TextField
@@ -116,11 +147,9 @@ export function SavingsCalculatorPage() {
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
       </SelectBottomSheet>
-
       <Spacing size={24} />
       <Border height={16} />
       <Spacing size={8} />
-
       <Tab onChange={() => {}}>
         <Tab.Item value="products" selected={true}>
           적금 상품
@@ -129,25 +158,42 @@ export function SavingsCalculatorPage() {
           계산 결과
         </Tab.Item>
       </Tab>
-
-      {savingsProductsRef.current.map(prod => (
-        <ListRow
-          contents={
-            <ListRow.Texts
-              type="3RowTypeA"
-              top={prod.name}
-              topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-              middle={`연 이자율: ${prod.annualRate}%`}
-              middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-              bottom={`${formattedPriceUnit(prod.minMonthlyAmount)}원 ~ ${formattedPriceUnit(prod.maxMonthlyAmount)}원 | ${prod.availableTerms}개월`}
-              bottomProps={{ fontSize: 13, color: colors.grey600 }}
+      {filteredProducts.length === 0
+        ? savingsProductsRef.current.map(prod => (
+            <ListRow
+              key={prod.id}
+              contents={
+                <ListRow.Texts
+                  type="3RowTypeA"
+                  top={prod.name}
+                  topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                  middle={`연 이자율: ${prod.annualRate}%`}
+                  middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                  bottom={`${formattedPriceUnit(prod.minMonthlyAmount)}원 ~ ${formattedPriceUnit(prod.maxMonthlyAmount)}원 | ${prod.availableTerms}개월`}
+                  bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                />
+              }
+              onClick={() => setSelectedProduct(prod)}
             />
-          }
-          onClick={() => {
-            setSelectedProduct(prod);
-          }}
-        />
-      ))}
+          ))
+        : filteredProducts.length > 0 &&
+          filteredProducts.map(prod => (
+            <ListRow
+              key={prod.id}
+              contents={
+                <ListRow.Texts
+                  type="3RowTypeA"
+                  top={prod.name}
+                  topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                  middle={`연 이자율: ${prod.annualRate}%`}
+                  middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                  bottom={`${formattedPriceUnit(prod.minMonthlyAmount)}원 ~ ${formattedPriceUnit(prod.maxMonthlyAmount)}원 | ${prod.availableTerms}개월`}
+                  bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                />
+              }
+              onClick={() => setSelectedProduct(prod)}
+            />
+          ))}
 
       {/* <ListRow
         contents={
@@ -178,7 +224,6 @@ export function SavingsCalculatorPage() {
         }
         onClick={() => {}}
       /> */}
-
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
 
@@ -253,7 +298,6 @@ export function SavingsCalculatorPage() {
       />
 
       <Spacing size={40} /> */}
-
       {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
       {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
     </>
