@@ -37,6 +37,8 @@ export function SavingsCalculatorPage() {
 
   const savingsProductsRef = useRef<SavingsProduct[]>([]);
 
+  const [isActiveSelectIcon, setIsActiveSelectIcon] = useState(false);
+
   const getSavingsProducts = async () => {
     try {
       const res = await http.get<SavingsProduct[]>('/api/savings-products');
@@ -81,10 +83,19 @@ export function SavingsCalculatorPage() {
         monthlyAmount === null ||
         monthlyAmount === '' ||
         (prod.minMonthlyAmount <= monthlyAmountNum && prod.maxMonthlyAmount >= monthlyAmountNum);
+
       const matchesTerm = term === null || prod.availableTerms === termNum;
 
       return matchesMonthlyAmount && matchesTerm;
     });
+
+    // 입력값이 범위를 벗어난 경우 안내, 무한루프 방지 (필터된 상품이 하나도 없고 입력이 있을 때만)
+    // 알람창 절대 안뜸. 저장하면 그때뜸.... ㅠㅠ
+    // if (monthlyAmount !== null && monthlyAmount !== '' && filteredProducts.length === 0) {
+    //   alert('입력한 월 납입액이 최소 납입액 또는 최대 납입액을 벗어났습니다.');
+    //   console.log('입력한 월 납입액이 최소 납입액 또는 최대 납입액을 벗어났습니다.');
+    // }
+
     setFilteredProducts(filteredProducts);
   };
 
@@ -112,6 +123,12 @@ export function SavingsCalculatorPage() {
       setFilteredProducts(filtered);
     }
   }, [monthlyAmount, term]);
+
+  const handleSelectedProduct = (prod: SavingsProduct) => {
+    setSelectedProduct(prod);
+    setIsActiveSelectIcon(true);
+    console.log(selectedProduct);
+  };
 
   return (
     <>
@@ -173,7 +190,12 @@ export function SavingsCalculatorPage() {
                   bottomProps={{ fontSize: 13, color: colors.grey600 }}
                 />
               }
-              onClick={() => setSelectedProduct(prod)}
+              right={
+                isActiveSelectIcon && selectedProduct?.id === prod.id ? (
+                  <Assets.Icon name="icon-check-circle-green" />
+                ) : null
+              }
+              onClick={() => handleSelectedProduct(prod)}
             />
           ))
         : filteredProducts.length > 0 &&
@@ -191,7 +213,12 @@ export function SavingsCalculatorPage() {
                   bottomProps={{ fontSize: 13, color: colors.grey600 }}
                 />
               }
-              onClick={() => setSelectedProduct(prod)}
+              right={
+                isActiveSelectIcon && selectedProduct?.id === prod.id ? (
+                  <Assets.Icon name="icon-check-circle-green" />
+                ) : null
+              }
+              onClick={() => handleSelectedProduct(prod)}
             />
           ))}
 
