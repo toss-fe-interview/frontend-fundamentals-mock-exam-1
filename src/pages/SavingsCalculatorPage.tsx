@@ -1,10 +1,8 @@
 import {
-  Assets,
   Border,
   colors,
   http,
   isHttpError,
-  ListHeader,
   ListRow,
   NavigationBar,
   SelectBottomSheet,
@@ -12,7 +10,7 @@ import {
   Tab,
   TextField,
 } from 'tosslib';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface SavingsProduct {
   id: string;
@@ -23,8 +21,28 @@ interface SavingsProduct {
   availableTerms: number;
 }
 
+const SAVING_PERIOD_OPTIONS = [
+  { value: 6, label: '6개월' },
+  { value: 12, label: '12개월' },
+  { value: 24, label: '24개월' },
+] as const;
+
+type SavingPeriod = (typeof SAVING_PERIOD_OPTIONS)[number]['value'];
+
+const parseNumberFromString = (value: string): number => {
+  const numericValue = value.replace(/[^0-9]/g, '');
+  return numericValue ? parseInt(numericValue, 10) : 0;
+};
+
+const isSavingPeriod = (value: unknown): value is SavingPeriod => {
+  return SAVING_PERIOD_OPTIONS.some(option => option.value === value);
+};
+
 export function SavingsCalculatorPage() {
   const [products, setProducts] = useState<SavingsProduct[]>([]);
+  const [targetAmount, setTargetAmount] = useState<number>(0);
+  const [monthlyPayment, setMonthlyPayment] = useState<number>(0);
+  const [savingPeriod, setSavingPeriod] = useState<SavingPeriod>(SAVING_PERIOD_OPTIONS[1].value); // 12개월
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -41,20 +59,67 @@ export function SavingsCalculatorPage() {
     fetchProducts();
   }, []);
 
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      const isMonthlyPaymentValid =
+        monthlyPayment === 0 ||
+        (monthlyPayment >= product.minMonthlyAmount && monthlyPayment <= product.maxMonthlyAmount);
+
+      const isSavingPeriodValid = product.availableTerms === savingPeriod;
+
+      return isMonthlyPaymentValid && isSavingPeriodValid;
+    });
+  }, [products, monthlyPayment, savingPeriod]);
+
+  const handleTargetAmountChange = useCallback((value: string | React.ChangeEvent<HTMLInputElement>) => {
+    const stringValue = typeof value === 'string' ? value : value.target.value;
+    setTargetAmount(parseNumberFromString(stringValue));
+  }, []);
+
+  const handleMonthlyPaymentChange = useCallback((value: string | React.ChangeEvent<HTMLInputElement>) => {
+    const stringValue = typeof value === 'string' ? value : value.target.value;
+    setMonthlyPayment(parseNumberFromString(stringValue));
+  }, []);
+
+  const handleSavingPeriodChange = useCallback((value: unknown) => {
+    if (isSavingPeriod(value)) {
+      setSavingPeriod(value);
+    }
+  }, []);
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={targetAmount > 0 ? targetAmount.toLocaleString() : ''}
+        onChange={handleTargetAmountChange}
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        value={monthlyPayment > 0 ? monthlyPayment.toLocaleString() : ''}
+        onChange={handleMonthlyPaymentChange}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={savingPeriod}
+        onChange={handleSavingPeriodChange}
+      >
+        {SAVING_PERIOD_OPTIONS.map(option => (
+          <SelectBottomSheet.Option key={option.value} value={option.value}>
+            {option.label}
+          </SelectBottomSheet.Option>
+        ))}
       </SelectBottomSheet>
 
       <Spacing size={24} />
@@ -70,7 +135,7 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      {products.map(product => (
+      {filteredProducts.map(product => (
         <ListRow
           key={product.id}
           contents={
