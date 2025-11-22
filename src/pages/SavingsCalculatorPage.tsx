@@ -1,4 +1,4 @@
-import { Border, NavigationBar, Spacing, Tab } from 'tosslib';
+import { Border, colors, ListRow, NavigationBar, Spacing, Tab } from 'tosslib';
 import { CalculationResultTab } from '../components/CalculationResultTab';
 import { ProductListTab } from '../components/ProductListTab';
 import { SavingPlanInput } from '../components/SavingPlanInput';
@@ -19,6 +19,7 @@ export function SavingsCalculatorPage() {
     filteredProducts,
     calculationResults,
     recommendedProducts,
+    error,
   } = useSavingsCalculator();
 
   return (
@@ -49,21 +50,27 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      {selectedTab === 'products' && (
-        <ProductListTab
-          filteredProducts={filteredProducts}
-          selectedProduct={selectedProduct}
-          onProductSelect={setSelectedProduct}
-        />
-      )}
+      {error ? (
+        <ListRow contents={<ListRow.Texts type="1RowTypeA" top={error || ''} topProps={{ color: colors.red600 }} />} />
+      ) : (
+        <>
+          {selectedTab === 'products' && (
+            <ProductListTab
+              filteredProducts={filteredProducts}
+              selectedProduct={selectedProduct}
+              onProductSelect={setSelectedProduct}
+            />
+          )}
 
-      {selectedTab === 'results' && (
-        <CalculationResultTab
-          selectedProduct={selectedProduct}
-          calculationResults={calculationResults}
-          recommendedProducts={recommendedProducts}
-          onProductSelect={setSelectedProduct}
-        />
+          {selectedTab === 'results' && (
+            <CalculationResultTab
+              selectedProduct={selectedProduct}
+              calculationResults={calculationResults}
+              recommendedProducts={recommendedProducts}
+              onProductSelect={setSelectedProduct}
+            />
+          )}
+        </>
       )}
     </>
   );
