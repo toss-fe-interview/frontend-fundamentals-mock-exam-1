@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SavingsProduct } from '../types/savings';
+import {
+  calculateSavingsResult,
+  filterSavingsProducts,
+  pickRecommendedProducts,
+} from '../utils/savingsCalculator';
 import { useSavingsProducts } from './useSavingsProducts';
 
 export function useSavingsCalculator() {
@@ -11,22 +16,8 @@ export function useSavingsCalculator() {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const filteredProducts = useMemo(
-    () =>
-      products.filter(product => {
-        if (
-          monthlyAmount != null &&
-          !(product.minMonthlyAmount < monthlyAmount && monthlyAmount < product.maxMonthlyAmount)
-        ) {
-          return false;
-        }
-
-        if (product.availableTerms !== term) {
-          return false;
-        }
-
-        return true;
-      }),
-    [products, monthlyAmount, term]
+    () => filterSavingsProducts(products, monthlyAmount, term),
+    [products, monthlyAmount, term],
   );
 
   const selectedProduct = useMemo<SavingsProduct | null>(
@@ -35,53 +26,20 @@ export function useSavingsCalculator() {
     [filteredProducts, selectedProductId]
   );
 
-  const {
-    finalAmount,
-    diffFromGoal,
-    recommendedMonthly,
-  } = useMemo(
-    () => {
-      if (!selectedProduct || monthlyAmount == null) {
-        return {
-          finalAmount: null,
-          diffFromGoal: null,
-          recommendedMonthly: null,
-        };
-      }
-
-      const annualRate = selectedProduct.annualRate / 100;
-      const multiplier = term * (1 + annualRate * 0.5);
-
-      const calculatedFinalAmount = monthlyAmount * multiplier;
-
-      if (goalAmount == null) {
-        return {
-          finalAmount: calculatedFinalAmount,
-          diffFromGoal: null,
-          recommendedMonthly: null,
-        };
-      }
-
-      const calculatedDiffFromGoal = goalAmount - calculatedFinalAmount;
-      const calculatedRecommendedMonthly =
-        Math.round(goalAmount / multiplier / 1000) * 1000;
-
-      return {
-        finalAmount: calculatedFinalAmount,
-        diffFromGoal: calculatedDiffFromGoal,
-        recommendedMonthly: calculatedRecommendedMonthly,
-      };
-    },
-    [selectedProduct, monthlyAmount, goalAmount, term]
+  const { finalAmount, diffFromGoal, recommendedMonthly } = useMemo(
+    () =>
+      calculateSavingsResult({
+        selectedProduct,
+        monthlyAmount,
+        goalAmount,
+        term,
+      }),
+    [selectedProduct, monthlyAmount, goalAmount, term],
   );
 
   const recommendedProducts = useMemo<SavingsProduct[]>(
-    () =>
-      filteredProducts
-        .slice()
-        .sort((a, b) => b.annualRate - a.annualRate)
-        .slice(0, 2),
-    [filteredProducts]
+    () => pickRecommendedProducts(filteredProducts),
+    [filteredProducts],
   );
 
   useEffect(() => {
