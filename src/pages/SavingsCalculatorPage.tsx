@@ -14,6 +14,7 @@ import useSavingProducts from 'features/saving-calculator/hooks/useSavingProduct
 import { formatCurrency } from 'shared/utils/format';
 import useFilteredSavingProducts from 'features/saving-calculator/hooks/useFilteredSavingProducts';
 import { useState } from 'react';
+import useProductSelection from 'features/saving-calculator/hooks/useProductSelection';
 
 export function SavingsCalculatorPage() {
   const [monthlyPayment, setMonthlyPayment] = useState<number>(0);
@@ -21,6 +22,7 @@ export function SavingsCalculatorPage() {
 
   const { savingProducts, isLoading, error } = useSavingProducts();
   const filteredProducts = useFilteredSavingProducts(savingProducts, monthlyPayment, term);
+  const { selectedProduct, setSelectedProduct } = useProductSelection();
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -86,8 +88,10 @@ export function SavingsCalculatorPage() {
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          // right={<Assets.Icon name="icon-check-circle-green" />}
-          onClick={() => {}}
+          right={selectedProduct?.id === product.id && <Assets.Icon name="icon-check-circle-green" />}
+          onClick={() => {
+            setSelectedProduct(product);
+          }}
         />
       ))}
 
