@@ -3,6 +3,7 @@ import { SavingsProduct } from '../types';
 
 function useFilteredSavingProducts(products: SavingsProduct[], monthlyPayment: number, term: number) {
   const [filteredProducts, setFilteredProducts] = useState<SavingsProduct[]>(products);
+  const [recommendedProducts, setRecommendedProducts] = useState<SavingsProduct[]>([]);
 
   useEffect(() => {
     const filteredProducts = products.filter(product => {
@@ -20,9 +21,13 @@ function useFilteredSavingProducts(products: SavingsProduct[], monthlyPayment: n
       return termMatch && paymentMatch;
     });
     setFilteredProducts(filteredProducts);
+
+    const sortedProducts = filteredProducts.sort((a, b) => b.annualRate - a.annualRate);
+    const recommendedProducts = sortedProducts.slice(0, 2);
+    setRecommendedProducts(recommendedProducts);
   }, [products, monthlyPayment, term]);
 
-  return filteredProducts;
+  return { filteredProducts, recommendedProducts };
 }
 
 export default useFilteredSavingProducts;
