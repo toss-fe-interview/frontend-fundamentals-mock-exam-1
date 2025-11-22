@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { Border, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab, TextField } from 'tosslib';
 import { ProductList } from 'entities/savings/ui/ProductList';
 import { useSavingsForm } from 'features/savings/model/useSavingsForm';
@@ -8,6 +8,17 @@ export function SavingsCalculatorPage() {
   const { formState, handleTargetAmountChange, handleMonthlyAmountChange, handleSavingPeriodChange } = useSavingsForm();
 
   const filteredProducts = useFilteredProducts(formState.monthlyAmount, formState.savingPeriod);
+
+  // 선택된 적금 상품 ID 상태
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+
+  /**
+   * 적금 상품 선택 핸들러
+   * 같은 상품을 다시 클릭하면 선택 해제됩니다.
+   */
+  const handleProductSelect = (productId: string) => {
+    setSelectedProductId(prev => (prev === productId ? null : productId));
+  };
 
   return (
     <>
@@ -56,7 +67,11 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       <Suspense fallback={<ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품 목록을 불러오는 중..." />} />}>
-        <ProductList products={filteredProducts} />
+        <ProductList
+          products={filteredProducts}
+          selectedProductId={selectedProductId}
+          onProductSelect={handleProductSelect}
+        />
       </Suspense>
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}

@@ -13,10 +13,10 @@
     - 저축 기간 조건: `product.availableTerms` (저축 기간)과 동일
   - [x] 입력 조건에 맞게 하단 적금 상품 목록에 보이는 상품 목록(`ProductList`) 필터링
 
-- [ ] **적금 상품 목록에서 선택 기능 만들기**
-  - [ ] 적금 상품 목록에서 적금 상품을 선택하면 오른쪽에 선택 아이콘 표시
-  - [ ] 적금은 하나만 선택
-  - [ ] 선택한 적금 상품의 정보는 이후 구현 중 "계산 결과" 탭에서 사용
+- [x] **적금 상품 목록에서 선택 기능 만들기**
+  - [x] 적금 상품 목록에서 적금 상품을 선택하면 오른쪽에 선택 아이콘 표시
+  - [x] 적금은 하나만 선택
+  - [x] 선택한 적금 상품의 정보는 이후 구현 중 "계산 결과" 탭에서 사용
 
 - [ ] **계산 결과 탭 만들기**
   - [ ] 계산 결과 구현
@@ -155,3 +155,53 @@ src/
 - Commit 1: 폼 상태 관리 구현
 - Commit 2: 필터링 로직 구현
 - Commit 3: UI 연동 및 ProductList Props 변경
+
+---
+
+### ✅ 3. 적금 상품 목록에서 선택 기능 만들기
+
+**구현 내용:**
+- 단일 선택(Single Selection) 기능 구현
+- 토글 방식 선택/해제 지원
+- 선택 상태 시각적 피드백 제공
+
+**파일 구조:**
+```
+src/
+├── entities/
+│   └── savings/
+│       └── ui/
+│           └── ProductList.tsx           # Props에 선택 상태/핸들러 추가
+└── pages/
+    └── SavingsCalculatorPage.tsx        # 선택 상태 관리
+```
+
+**주요 설계 결정:**
+
+1. **상태 관리 위치**
+   - 선택 상태를 페이지 레벨에서 관리
+   - 이유: "계산 결과" 탭에서 선택한 상품 정보 필요
+   - `selectedProductId: string | null` - null은 미선택 상태
+
+2. **토글 선택 로직**
+   - 같은 상품 클릭 시 선택 해제
+   - 구현: `setSelectedProductId(prev => prev === productId ? null : productId)`
+   - 다른 상품 선택 시 자동으로 이전 선택 해제 (단일 선택)
+
+3. **Props 기반 컴포넌트 패턴 유지**
+   - ProductList는 여전히 Presentational Component
+   - 선택 상태와 핸들러를 Props로 주입
+   - 관심사 분리: UI는 렌더링만, 상태는 부모가 관리
+
+4. **시각적 피드백**
+   - tosslib의 `Assets.Icon` 사용
+   - `icon-check-circle-green` 아이콘으로 선택 표시
+   - ListRow의 `right` prop 활용
+
+5. **단일 커밋 전략**
+   - 기능이 단순하고 응집도가 높음
+   - 페이지 상태 + Props 확장 + UI 업데이트를 한 번에 커밋
+   - 원자적(Atomic) 변경으로 이력 관리 명확
+
+**커밋 전략:**
+- Commit 1: 적금 상품 선택 기능 구현
