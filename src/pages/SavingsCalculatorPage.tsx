@@ -20,6 +20,12 @@ export function SavingsCalculatorPage() {
     term: undefined,
   });
 
+  const [selectedSavingsProductId, setSelectedSavingsProductId] = useState<string | undefined>(undefined);
+
+  function onSelectSavingsProduct(product: SavingsProduct) {
+    setSelectedSavingsProductId(product.id);
+  }
+
   return (
     <>
       <SavingsCalculator savingsFilters={savingsFilters} setSavingsFilters={setSavingsFilters} />
@@ -37,7 +43,11 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <SavingsProductsList savingsFilters={savingsFilters} />
+      <SavingsProductsList
+        savingsFilters={savingsFilters}
+        selectedId={selectedSavingsProductId}
+        onSelect={onSelectSavingsProduct}
+      />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
@@ -144,7 +154,47 @@ function useSavingsProducts() {
   return response;
 }
 
-function SavingsProductsListItem({ product }: { product: SavingsProduct }) {
+function SavingsProductsList({
+  savingsFilters,
+  selectedId,
+  onSelect,
+}: {
+  savingsFilters: SavingsFilters;
+  selectedId: string | undefined;
+  onSelect?: (product: SavingsProduct) => void;
+}) {
+  const savingsProducts = useSavingsProducts();
+
+  const filteredSavingsProducts = savingsProducts.filter(product => {
+    return (
+      (!savingsFilters.monthlyAmount ||
+        (product.maxMonthlyAmount >= savingsFilters.monthlyAmount &&
+          product.minMonthlyAmount <= savingsFilters.monthlyAmount)) &&
+      (!savingsFilters.term || product.availableTerms === savingsFilters.term)
+    );
+  });
+
+  return filteredSavingsProducts.map(product => {
+    return (
+      <SavingsProductsListItem
+        key={product.id}
+        product={product}
+        selected={product.id === selectedId}
+        onSelect={onSelect}
+      />
+    );
+  });
+}
+
+function SavingsProductsListItem({
+  product,
+  selected,
+  onSelect,
+}: {
+  product: SavingsProduct;
+  selected: boolean;
+  onSelect?: (product: SavingsProduct) => void;
+}) {
   return (
     <ListRow
       key={product.id}
@@ -159,27 +209,12 @@ function SavingsProductsListItem({ product }: { product: SavingsProduct }) {
           bottomProps={{ fontSize: 13, color: colors.grey600 }}
         />
       }
-      right={<Assets.Icon name="icon-check-circle-green" />}
-      onClick={() => {}}
+      right={selected && <Assets.Icon name="icon-check-circle-green" />}
+      onClick={() => {
+        onSelect?.(product);
+      }}
     />
   );
-}
-
-function SavingsProductsList({ savingsFilters }: { savingsFilters: SavingsFilters }) {
-  const savingsProducts = useSavingsProducts();
-
-  const filteredSavingsProducts = savingsProducts.filter(product => {
-    return (
-      (!savingsFilters.monthlyAmount ||
-        (product.maxMonthlyAmount >= savingsFilters.monthlyAmount &&
-          product.minMonthlyAmount <= savingsFilters.monthlyAmount)) &&
-      (!savingsFilters.term || product.availableTerms === savingsFilters.term)
-    );
-  });
-
-  return filteredSavingsProducts.map(product => {
-    return <SavingsProductsListItem key={product.id} product={product} />;
-  });
 }
 
 interface SavingsFilters {
