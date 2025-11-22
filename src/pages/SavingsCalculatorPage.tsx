@@ -1,7 +1,9 @@
 import {
   Assets,
   Border,
+  Button,
   colors,
+  Flex,
   http,
   isHttpError,
   ListHeader,
@@ -40,6 +42,45 @@ const isSavingPeriod = (value: unknown): value is SavingPeriod => {
   return SAVING_PERIOD_OPTIONS.some(option => option.value === value);
 };
 
+const fadeInUpStyle = (delay: number) => ({
+  opacity: 0,
+  animation: 'fadeInUp 0.5s ease-out forwards',
+  animationDelay: `${delay}s`,
+  '@keyframes fadeInUp': {
+    '0%': {
+      opacity: 0,
+      transform: 'translateY(20px)',
+    },
+    '100%': {
+      opacity: 1,
+      transform: 'translateY(0)',
+    },
+  },
+});
+
+const LoadingSpinner = () => (
+  <Flex alignItems="center" justifyContent="center" css={{ padding: '40px 0' }}>
+    <div
+      css={{
+        width: '40px',
+        height: '40px',
+        border: `3px solid ${colors.grey200}`,
+        borderTop: `3px solid ${colors.blue600}`,
+        borderRadius: '50%',
+        animation: 'spin 0.8s linear infinite',
+        '@keyframes spin': {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
+        },
+      }}
+    />
+  </Flex>
+);
+
+const FadeInItem = ({ children, index }: { children: React.ReactNode; index: number }) => (
+  <div css={fadeInUpStyle(index * 0.1)}>{children}</div>
+);
+
 const calculateSavingsResults = (
   monthlyPayment: number,
   savingPeriod: number,
@@ -60,26 +101,35 @@ type TabValue = 'products' | 'results';
 
 export function SavingsCalculatorPage() {
   const [products, setProducts] = useState<SavingsProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [targetAmount, setTargetAmount] = useState<number>(0);
   const [monthlyPayment, setMonthlyPayment] = useState<number>(0);
   const [savingPeriod, setSavingPeriod] = useState<SavingPeriod>(SAVING_PERIOD_OPTIONS[1].value); // 12개월
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [currentTab, setCurrentTab] = useState<TabValue>('products');
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await http.get<SavingsProduct[]>('/api/savings-products');
-        setProducts(response);
-      } catch (e) {
-        if (isHttpError(e)) {
-          console.error('적금 상품을 불러오는데 실패했습니다:', e.message);
-        }
+  const fetchProducts = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await http.get<SavingsProduct[]>('/api/savings-products');
+      setProducts(response);
+    } catch (e) {
+      if (isHttpError(e)) {
+        setError('적금 상품을 불러오는데 실패했습니다.');
+        console.error('적금 상품을 불러오는데 실패했습니다:', e.message);
+      } else {
+        setError('알 수 없는 오류가 발생했습니다.');
       }
-    };
-
-    fetchProducts();
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
@@ -185,26 +235,36 @@ export function SavingsCalculatorPage() {
       {currentTab === 'products' && (
         <>
           <Spacing size={8} />
-          {filteredProducts.length === 0 ? (
+          {isLoading ? (
+            <LoadingSpinner />
+          ) : error ? (
+            <>
+              <ListRow contents={<ListRow.Texts type="1RowTypeA" top={error} topProps={{ color: colors.red600 }} />} />
+              <Spacing size={16} />
+              <Button onClick={fetchProducts}>다시 시도</Button>
+              <Spacing size={16} />
+            </>
+          ) : filteredProducts.length === 0 ? (
             <ListRow contents={<ListRow.Texts type="1RowTypeA" top="조건에 맞는 상품이 없습니다." />} />
           ) : (
-            filteredProducts.map(product => (
-              <ListRow
-                key={product.id}
-                contents={
-                  <ListRow.Texts
-                    type="3RowTypeA"
-                    top={product.name}
-                    topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                    middle={`연 이자율: ${product.annualRate}%`}
-                    middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                    bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
-                    bottomProps={{ fontSize: 13, color: colors.grey600 }}
-                  />
-                }
-                right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
-                onClick={() => handleProductSelect(product.id)}
-              />
+            filteredProducts.map((product, index) => (
+              <FadeInItem key={product.id} index={index}>
+                <ListRow
+                  contents={
+                    <ListRow.Texts
+                      type="3RowTypeA"
+                      top={product.name}
+                      topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                      middle={`연 이자율: ${product.annualRate}%`}
+                      middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                      bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
+                      bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                    />
+                  }
+                  right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+                  onClick={() => handleProductSelect(product.id)}
+                />
+              </FadeInItem>
             ))
           )}
         </>
@@ -216,39 +276,25 @@ export function SavingsCalculatorPage() {
 
           {selectedProduct ? (
             <>
-              <ListRow
-                contents={
-                  <ListRow.Texts
-                    type="2RowTypeA"
-                    top="예상 수익 금액"
-                    topProps={{ color: colors.grey600 }}
-                    bottom={`${calculationResults?.expectedAmount.toLocaleString()}원`}
-                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+              {[
+                { top: '예상 수익 금액', bottom: calculationResults?.expectedAmount },
+                { top: '목표 금액과의 차이', bottom: calculationResults?.difference },
+                { top: '추천 월 납입 금액', bottom: calculationResults?.recommendedMonthlyPayment },
+              ].map((item, index) => (
+                <FadeInItem key={item.top} index={index}>
+                  <ListRow
+                    contents={
+                      <ListRow.Texts
+                        type="2RowTypeA"
+                        top={item.top}
+                        topProps={{ color: colors.grey600 }}
+                        bottom={`${item.bottom?.toLocaleString()}원`}
+                        bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                      />
+                    }
                   />
-                }
-              />
-              <ListRow
-                contents={
-                  <ListRow.Texts
-                    type="2RowTypeA"
-                    top="목표 금액과의 차이"
-                    topProps={{ color: colors.grey600 }}
-                    bottom={`${calculationResults?.difference.toLocaleString()}원`}
-                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-                  />
-                }
-              />
-              <ListRow
-                contents={
-                  <ListRow.Texts
-                    type="2RowTypeA"
-                    top="추천 월 납입 금액"
-                    topProps={{ color: colors.grey600 }}
-                    bottom={`${calculationResults?.recommendedMonthlyPayment.toLocaleString()}원`}
-                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-                  />
-                }
-              />
+                </FadeInItem>
+              ))}
             </>
           ) : (
             <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />
@@ -261,25 +307,35 @@ export function SavingsCalculatorPage() {
           <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
           <Spacing size={12} />
 
-          {recommendedProducts.length === 0 ? (
+          {isLoading ? (
+            <LoadingSpinner />
+          ) : error ? (
+            <>
+              <ListRow contents={<ListRow.Texts type="1RowTypeA" top={error} topProps={{ color: colors.red600 }} />} />
+              <Spacing size={16} />
+              <Button onClick={fetchProducts}>다시 시도</Button>
+              <Spacing size={16} />
+            </>
+          ) : recommendedProducts.length === 0 ? (
             <ListRow contents={<ListRow.Texts type="1RowTypeA" top="조건에 맞는 추천 상품이 없습니다." />} />
           ) : (
-            recommendedProducts.map(product => (
-              <ListRow
-                key={product.id}
-                contents={
-                  <ListRow.Texts
-                    type="3RowTypeA"
-                    top={product.name}
-                    topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                    middle={`연 이자율: ${product.annualRate}%`}
-                    middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                    bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
-                    bottomProps={{ fontSize: 13, color: colors.grey600 }}
-                  />
-                }
-                right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
-              />
+            recommendedProducts.map((product, index) => (
+              <FadeInItem key={product.id} index={index}>
+                <ListRow
+                  contents={
+                    <ListRow.Texts
+                      type="3RowTypeA"
+                      top={product.name}
+                      topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                      middle={`연 이자율: ${product.annualRate}%`}
+                      middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                      bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
+                      bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                    />
+                  }
+                  right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+                />
+              </FadeInItem>
             ))
           )}
 
