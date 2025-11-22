@@ -1,16 +1,19 @@
 import { colors, ListRow } from 'tosslib';
-import { useSavingsProductsQuery } from '../api/queries';
+import { SavingsProduct } from '../model/types';
 import { formatCurrency } from 'shared/lib/formatters';
 
 /**
  * 적금 상품 목록을 표시하는 컴포넌트
  *
- * useSavingsProductsQuery를 통해 상품 데이터를 가져와 ListRow로 렌더링합니다.
- * Suspense 경계 내부에서 사용되어야 합니다.
+ * Props로 전달받은 상품 목록을 ListRow로 렌더링합니다.
+ *
+ * @param products - 표시할 적금 상품 목록
  */
-export function ProductList() {
-  const { data: products } = useSavingsProductsQuery();
+interface ProductListProps {
+  products: SavingsProduct[];
+}
 
+export function ProductList({ products }: ProductListProps) {
   return (
     <>
       {products.map(product => (

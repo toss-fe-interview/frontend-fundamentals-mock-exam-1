@@ -1,19 +1,42 @@
 import { Suspense } from 'react';
 import { Border, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab, TextField } from 'tosslib';
 import { ProductList } from 'entities/savings/ui/ProductList';
+import { useSavingsForm } from 'features/savings/model/useSavingsForm';
+import { useFilteredProducts } from 'features/savings/model/useFilteredProducts';
 
 export function SavingsCalculatorPage() {
+  const { formState, handleTargetAmountChange, handleMonthlyAmountChange, handleSavingPeriodChange } = useSavingsForm();
+
+  const filteredProducts = useFilteredProducts(formState.monthlyAmount, formState.savingPeriod);
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={formState.targetAmount}
+        onChange={handleTargetAmountChange}
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        value={formState.monthlyAmount}
+        onChange={handleMonthlyAmountChange}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={formState.savingPeriod}
+        onChange={handleSavingPeriodChange}
+      >
         <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
@@ -33,7 +56,7 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       <Suspense fallback={<ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품 목록을 불러오는 중..." />} />}>
-        <ProductList />
+        <ProductList products={filteredProducts} />
       </Suspense>
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}

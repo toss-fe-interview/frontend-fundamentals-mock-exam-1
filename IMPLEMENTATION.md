@@ -7,11 +7,11 @@
   - [x] 적금 상품 목록 API 상품 목록 가져오기 `GET /api/savings-products`
   - [x] 원단위 표시할 때 콤마(,) 출력
 
-- [ ] **저축 목표 입력 기능 만들기**
-  - [ ] 목표 금액, 월 납입액, 저축 기간을 사용자가 입력할 수 있는 기능 구현
+- [x] **저축 목표 입력 기능 만들기**
+  - [x] 목표 금액, 월 납입액, 저축 기간을 사용자가 입력할 수 있는 기능 구현
     - 월납입액 조건: `product.minMonthlyAmount` 보다 크고 `product.maxMonthlyAmount` 보다 작아야 함
     - 저축 기간 조건: `product.availableTerms` (저축 기간)과 동일
-  - [ ] 입력 조건에 맞게 하단 적금 상품 목록에 보이는 상품 목록(`ProductList`) 필터링
+  - [x] 입력 조건에 맞게 하단 적금 상품 목록에 보이는 상품 목록(`ProductList`) 필터링
 
 - [ ] **적금 상품 목록에서 선택 기능 만들기**
   - [ ] 적금 상품 목록에서 적금 상품을 선택하면 오른쪽에 선택 아이콘 표시
@@ -86,3 +86,72 @@ src/
 - Commit 1: FSD 구조 및 타입 시스템
 - Commit 2: Tanstack Query 설정 및 API 레이어
 - Commit 3: UI 컴포넌트 구현 및 페이지 연동
+
+---
+
+### ✅ 2. 저축 목표 입력 기능 만들기
+
+**구현 내용:**
+- 폼 상태 관리 및 자동 포맷팅
+- 클라이언트 사이드 필터링 로직
+- useMemo를 통한 성능 최적화
+
+**파일 구조:**
+```
+src/
+├── features/
+│   └── savings/
+│       ├── model/
+│       │   ├── useSavingsForm.ts         # 폼 상태 관리 훅
+│       │   └── useFilteredProducts.ts    # 필터링된 상품 제공 훅
+│       └── lib/
+│           └── filterProducts.ts         # 순수 필터링 로직
+├── entities/
+│   └── savings/
+│       └── ui/
+│           └── ProductList.tsx           # Props 기반으로 변경
+└── pages/
+    └── SavingsCalculatorPage.tsx        # 폼 & 필터링 연동
+```
+
+**주요 설계 결정:**
+
+1. **라이브러리 선택: react-hook-form & zod 불사용**
+   - 이유:
+     - 폼이 단순함 (3개 필드)
+     - 제출(submit) 액션 없음 (실시간 필터링만)
+     - 복잡한 유효성 검증 불필요
+     - 직접 구현이 더 명확하고 가벼움
+   - useState + useCallback으로 충분히 관리 가능
+
+2. **클라이언트 사이드 필터링**
+   - 장점:
+     - 서버에서 이미 전체 상품(20개) 조회
+     - 네트워크 요청 없이 즉각적인 반응성
+     - Tanstack Query 캐시 활용
+   - 구현:
+     - `filterProductsByConditions`: 순수 함수로 구현
+     - `useFilteredProducts`: useMemo로 최적화
+     - 조건: 월납입액 범위 + 저축 기간 일치
+
+3. **입력값 포맷팅 전략**
+   - 입력값: string으로 관리 (UX: 타이핑 중)
+   - 저장: 자동으로 천단위 콤마 추가
+   - 계산/필터링: parseCurrency로 number 변환
+   - 숫자가 아닌 문자 자동 제거
+
+4. **관심사 분리**
+   - **model (훅)**: 상태 관리, 비즈니스 로직
+   - **lib (순수 함수)**: 필터링, 계산 로직
+   - **ui (컴포넌트)**: Props만 받아 렌더링
+   - 단방향 데이터 흐름: 입력 → 상태 → 필터링 → 렌더링
+
+5. **성능 최적화**
+   - `useCallback`: 핸들러 함수 메모이제이션
+   - `useMemo`: 필터링 결과 캐싱
+   - debounce 미사용: 필터링이 가벼워서 불필요
+
+**커밋 전략:**
+- Commit 1: 폼 상태 관리 구현
+- Commit 2: 필터링 로직 구현
+- Commit 3: UI 연동 및 ProductList Props 변경
