@@ -3,10 +3,16 @@ import { http, isHttpError } from 'tosslib';
 import { SavingsProduct } from '../types/SavingsProduct';
 
 export function useGetSavingsProducts() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ['getSavingsProduct'],
     queryFn: getSavingsProducts,
   });
+
+  return {
+    // TODO: 프로덕트 연이자율 높은 순으로 정렬
+    sortedProducts: query.data,
+    ...query,
+  };
 }
 
 const getSavingsProducts = async () => {
@@ -17,5 +23,6 @@ const getSavingsProducts = async () => {
     if (isHttpError(e)) {
       console.log(e.message);
     }
+    throw e;
   }
 };
