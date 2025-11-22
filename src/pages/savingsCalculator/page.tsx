@@ -1,17 +1,9 @@
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
-import {
-  Assets,
-  Border,
-  colors,
-  http,
-  ListHeader,
-  ListRow,
-  NavigationBar,
-  SelectBottomSheet,
-  Spacing,
-  Tab,
-  TextField,
-} from 'tosslib';
+import { Dispatch, SetStateAction, useState } from 'react';
+import { Border, ListHeader, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab } from 'tosslib';
+import { SavingsProduct, useSavingsProducts } from './apis/useSavingsProducts';
+import { SavingsProductsSelectList } from './components/SavingsProductSelectList';
+import { SavingsCalculateResultList } from './components/SavingsCalculateResultList';
+import { TextFieldCommaizedNumber } from './components/TextFieldNumber';
 
 export function SavingsCalculatorPage() {
   const [savingsFilters, setSavingsFilters] = useState<SavingsFilters>({
@@ -75,30 +67,6 @@ export function SavingsCalculatorPage() {
   );
 }
 
-interface SavingsProduct {
-  id: string;
-  name: string;
-  annualRate: number;
-  minMonthlyAmount: number;
-  maxMonthlyAmount: number;
-  availableTerms: number;
-}
-
-function useSavingsProducts() {
-  const [response, setResponse] = useState<SavingsProduct[]>([]);
-
-  useEffect(() => {
-    async function fetchSavingsProducts() {
-      const response = await http.get<SavingsProduct[]>('/api/savings-products');
-      setResponse(response);
-    }
-
-    fetchSavingsProducts();
-  }, []);
-
-  return response;
-}
-
 function SavingsProductsList({
   savingsFilters,
   selectedId,
@@ -119,45 +87,7 @@ function SavingsProductsList({
     );
   });
 
-  return filteredSavingsProducts.map(product => (
-    <SavingsProductsListItem
-      key={product.id}
-      product={product}
-      selected={product.id === selectedId}
-      onSelect={onSelect}
-    />
-  ));
-}
-
-function SavingsProductsListItem({
-  product,
-  selected,
-  onSelect,
-}: {
-  product: SavingsProduct;
-  selected: boolean;
-  onSelect?: (product: SavingsProduct) => void;
-}) {
-  return (
-    <ListRow
-      key={product.id}
-      contents={
-        <ListRow.Texts
-          type="3RowTypeA"
-          top={product.name}
-          topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-          middle={`연 이자율: ${product.annualRate}%`}
-          middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-          bottom={`${product.minMonthlyAmount.toLocaleString('en-US')}원 ~ ${product.maxMonthlyAmount.toLocaleString('en-US')}원 | ${product.availableTerms}개월`}
-          bottomProps={{ fontSize: 13, color: colors.grey600 }}
-        />
-      }
-      right={selected && <Assets.Icon name="icon-check-circle-green" />}
-      onClick={() => {
-        onSelect?.(product);
-      }}
-    />
-  );
+  return <SavingsProductsSelectList products={filteredSavingsProducts} selectedId={selectedId} onSelect={onSelect} />;
 }
 
 interface SavingsFilters {
@@ -178,24 +108,24 @@ function SavingsCalculator({
       <NavigationBar title="적금 계산기" />
       <Spacing size={16} />
 
-      <TextField
+      <TextFieldCommaizedNumber
         label="목표 금액"
         placeholder="목표 금액을 입력하세요"
         suffix="원"
-        value={savingsFilters.targetAmount ? savingsFilters.targetAmount.toLocaleString('en-US') : ''}
-        onChange={e => {
-          setSavingsFilters({ ...savingsFilters, targetAmount: Number(e.target.value.replace(/[^0-9]/g, '')) });
+        value={savingsFilters.targetAmount}
+        onChange={value => {
+          setSavingsFilters({ ...savingsFilters, targetAmount: value });
         }}
       />
       <Spacing size={16} />
 
-      <TextField
+      <TextFieldCommaizedNumber
         label="월 납입액"
         placeholder="희망 월 납입액을 입력하세요"
         suffix="원"
-        value={savingsFilters.monthlyAmount ? savingsFilters.monthlyAmount.toLocaleString('en-US') : ''}
-        onChange={e => {
-          setSavingsFilters({ ...savingsFilters, monthlyAmount: Number(e.target.value.replace(/[^0-9]/g, '')) });
+        value={savingsFilters.monthlyAmount}
+        onChange={value => {
+          setSavingsFilters({ ...savingsFilters, monthlyAmount: value });
         }}
       />
       <Spacing size={16} />
@@ -239,41 +169,22 @@ function SavingsCalculateResult({
     savingsFilters.targetAmount / (savingsProduct.availableTerms * (1 + savingsProduct.annualRate * 0.5));
 
   return (
-    <>
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="예상 수익 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`${(Math.round(expectedAmount / 1000) * 1000).toLocaleString('en-US')}원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="목표 금액과의 차이"
-            topProps={{ color: colors.grey600 }}
-            bottom={`${(Math.round(amountDifference / 1000) * 1000).toLocaleString('en-US')}원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="추천 월 납입 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`${(Math.round(recommendedMonthlyAmount / 1000) * 1000).toLocaleString('en-US')}원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-    </>
+    <SavingsCalculateResultList
+      resultList={[
+        {
+          title: '예상 수익 금액',
+          value: expectedAmount,
+        },
+        {
+          title: '목표 금액과의 차이',
+          value: amountDifference,
+        },
+        {
+          title: '추천 월 납입 금액',
+          value: recommendedMonthlyAmount,
+        },
+      ]}
+    />
   );
 }
 
@@ -303,12 +214,7 @@ function SavingsProductsRecommendList({
     })
     .slice(0, 2);
 
-  return recommendedSavingsProducts.map(product => (
-    <SavingsProductsListItem
-      key={product.id}
-      product={product}
-      selected={product.id === selectedId}
-      onSelect={onSelect}
-    />
-  ));
+  return (
+    <SavingsProductsSelectList products={recommendedSavingsProducts} selectedId={selectedId} onSelect={onSelect} />
+  );
 }
