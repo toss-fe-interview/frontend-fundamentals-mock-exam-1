@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import {
   Assets,
   Border,
   colors,
+  ListHeader,
   ListRow,
   NavigationBar,
   SelectBottomSheet,
@@ -10,9 +12,10 @@ import {
   TextField,
 } from 'tosslib';
 import { useSavingsCalculator } from '../hooks/useSavingsCalculator';
-import { formatProductSummary } from '../utils/format';
+import { formatCurrency, formatProductSummary, formatSignedCurrency } from '../utils/format';
 
 export function SavingsCalculatorPage() {
+  const [activeTab, setActiveTab] = useState<'products' | 'results'>('products');
   const {
     isLoading,
     errorMessage,
@@ -24,6 +27,11 @@ export function SavingsCalculatorPage() {
     setTerm,
     selectedProductId,
     handleSelectProduct,
+    selectedProduct,
+    finalAmount,
+    diffFromGoal,
+    recommendedMonthly,
+    recommendedProducts,
     filteredProducts,
   } = useSavingsCalculator();
 
@@ -74,136 +82,169 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={() => {}}>
-        <Tab.Item value="products" selected={true}>
+      <Tab onChange={value => setActiveTab(value as 'products' | 'results')}>
+        <Tab.Item value="products" selected={activeTab === 'products'}>
           적금 상품
         </Tab.Item>
-        <Tab.Item value="results" selected={false}>
+        <Tab.Item value="results" selected={activeTab === 'results'}>
           계산 결과
         </Tab.Item>
       </Tab>
+      {activeTab === 'products' && (
+        <>
+          {isLoading && (
+            <ListRow contents={<ListRow.Texts type="1RowTypeA" top="불러오는 중입니다." />} />
+          )}
 
-      {isLoading && <ListRow contents={<ListRow.Texts type="1RowTypeA" top="불러오는 중입니다." />} />}
+          {!isLoading && errorMessage && (
+            <ListRow contents={<ListRow.Texts type="1RowTypeA" top={errorMessage} />} />
+          )}
 
-      {!isLoading && errorMessage && <ListRow contents={<ListRow.Texts type="1RowTypeA" top={errorMessage} />} />}
+          {!isLoading && !errorMessage && filteredProducts.length === 0 && (
+            <ListRow contents={<ListRow.Texts type="1RowTypeA" top="표시할 상품이 없습니다." />} />
+          )}
 
-      {!isLoading && !errorMessage && filteredProducts.length === 0 && (
-        <ListRow contents={<ListRow.Texts type="1RowTypeA" top="표시할 상품이 없습니다." />} />
+          {!isLoading &&
+            !errorMessage &&
+            filteredProducts.map(product => (
+              <ListRow
+                key={product.id}
+                contents={
+                  <ListRow.Texts
+                    type="3RowTypeA"
+                    top={product.name}
+                    topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                    middle={`연 이자율: ${product.annualRate}%`}
+                    middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                    bottom={formatProductSummary(product)}
+                    bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                  />
+                }
+                right={
+                  selectedProductId === product.id ? (
+                    <Assets.Icon name="icon-check-circle-green" />
+                  ) : (
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: '50%',
+                        border: `2px solid ${colors.grey300}`,
+                      }}
+                    />
+                  )
+                }
+                onClick={() => {
+                  handleSelectProduct(product.id);
+                }}
+              />
+            ))}
+        </>
       )}
 
-      {!isLoading &&
-        !errorMessage &&
-        filteredProducts.map(product => (
-          <ListRow
-            key={product.id}
-            contents={
-              <ListRow.Texts
-                type="3RowTypeA"
-                top={product.name}
-                topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                middle={`연 이자율: ${product.annualRate}%`}
-                middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                bottom={formatProductSummary(product)}
-                bottomProps={{ fontSize: 13, color: colors.grey600 }}
+      {activeTab === 'results' && (
+        <>
+          {selectedProduct == null && (
+            <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />
+          )}
+
+          {selectedProduct != null && (
+            <>
+              <Spacing size={8} />
+
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="예상 수익 금액"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={finalAmount != null ? formatCurrency(finalAmount) : '-'}
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
               />
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="목표 금액과의 차이"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={
+                      diffFromGoal != null ? formatSignedCurrency(diffFromGoal) : '-'
+                    }
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
+              />
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="추천 월 납입 금액"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={
+                      recommendedMonthly != null
+                        ? formatCurrency(recommendedMonthly)
+                        : '-'
+                    }
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
+              />
+
+            </>
+          )}
+
+          <Spacing size={8} />
+          <Border height={16} />
+          <Spacing size={8} />
+
+          <ListHeader
+            title={
+              <ListHeader.TitleParagraph fontWeight="bold">
+                추천 상품 목록
+              </ListHeader.TitleParagraph>
             }
-            right={
-              selectedProductId === product.id ? (
-                <Assets.Icon name="icon-check-circle-green" />
-              ) : (
-                <div
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: '50%',
-                    border: `2px solid ${colors.grey300}`,
-                  }}
+          />
+          <Spacing size={12} />
+
+          {recommendedProducts.map(product => (
+            <ListRow
+              key={product.id}
+              contents={
+                <ListRow.Texts
+                  type="3RowTypeA"
+                  top={product.name}
+                  topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                  middle={`연 이자율: ${product.annualRate}%`}
+                  middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                  bottom={formatProductSummary(product)}
+                  bottomProps={{ fontSize: 13, color: colors.grey600 }}
                 />
-              )
-            }
-            onClick={() => {
-              handleSelectProduct(product.id);
-            }}
-          />
-        ))}
-
-      {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
-      {/* <Spacing size={8} />
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="예상 수익 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`1,000,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="목표 금액과의 차이"
-            topProps={{ color: colors.grey600 }}
-            bottom={`-500,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="추천 월 납입 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`100,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-
-      <Spacing size={8} />
-      <Border height={16} />
-      <Spacing size={8} />
-
-      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-      <Spacing size={12} />
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 3.2%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`100,000원 ~ 500,000원 | 12개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 2.8%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-
-      <Spacing size={40} /> */}
-
-      {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
-      {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
+              }
+              right={
+                selectedProductId == null
+                  ? undefined
+                  : selectedProductId === product.id
+                    ? <Assets.Icon name="icon-check-circle-green" />
+                    : (
+                      <div
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          border: `2px solid ${colors.grey300}`,
+                        }}
+                      />
+                    )
+              }
+              onClick={() => {
+                handleSelectProduct(product.id);
+              }}
+            />
+          ))}
+        </>
+      )}
     </>
   );
 }
