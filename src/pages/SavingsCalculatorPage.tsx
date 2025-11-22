@@ -9,11 +9,21 @@ import {
   Tab,
   TextField,
 } from 'tosslib';
-import { useSavingsProducts } from '../hooks/useSavingsProducts';
+import { useSavingsCalculator } from '../hooks/useSavingsCalculator';
 import { formatProductSummary } from '../utils/format';
 
 export function SavingsCalculatorPage() {
-  const { products, isLoading, errorMessage } = useSavingsProducts();
+  const {
+    isLoading,
+    errorMessage,
+    goalAmount,
+    monthlyAmount,
+    term,
+    setGoalAmount,
+    setMonthlyAmount,
+    setTerm,
+    filteredProducts,
+  } = useSavingsCalculator();
 
   return (
     <>
@@ -21,11 +31,38 @@ export function SavingsCalculatorPage() {
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={goalAmount != null ? goalAmount.toLocaleString('ko-KR') : ''}
+        onChange={event => {
+          const value = event.target.value;
+          const numeric = Number(value.replace(/[^0-9]/g, ''));
+          setGoalAmount(Number.isNaN(numeric) ? null : numeric);
+        }}
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        value={monthlyAmount != null ? monthlyAmount.toLocaleString('ko-KR') : ''}
+        onChange={event => {
+          const value = event.target.value;
+          const numeric = Number(value.replace(/[^0-9]/g, ''));
+          setMonthlyAmount(Number.isNaN(numeric) ? null : numeric);
+        }}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={term ?? 12}
+        onChange={value => {
+          setTerm(value);
+        }}
+      >
         <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
@@ -48,13 +85,13 @@ export function SavingsCalculatorPage() {
 
       {!isLoading && errorMessage && <ListRow contents={<ListRow.Texts type="1RowTypeA" top={errorMessage} />} />}
 
-      {!isLoading && !errorMessage && products.length === 0 && (
+      {!isLoading && !errorMessage && filteredProducts.length === 0 && (
         <ListRow contents={<ListRow.Texts type="1RowTypeA" top="표시할 상품이 없습니다." />} />
       )}
 
       {!isLoading &&
         !errorMessage &&
-        products.map(product => (
+        filteredProducts.map(product => (
           <ListRow
             key={product.id}
             contents={
