@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Border, colors, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab, TextField, http } from 'tosslib';
+import {
+  Assets,
+  Border,
+  colors,
+  ListRow,
+  NavigationBar,
+  SelectBottomSheet,
+  Spacing,
+  Tab,
+  TextField,
+  http,
+} from 'tosslib';
 
 interface SavingsProduct {
   id: string;
@@ -67,6 +78,9 @@ export function SavingsCalculatorPage() {
   const [targetAmount, setTargetAmount] = useState('');
   const [monthlyAmount, setMonthlyAmount] = useState('');
   const [savingsPeriod, setSavingsPeriod] = useState(DEFAULT_TERM);
+
+  // 선택된 상품 관리
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   // 필터링된 상품 목록
   const filteredProducts = filterProducts(products, monthlyAmount, savingsPeriod);
@@ -142,23 +156,27 @@ export function SavingsCalculatorPage() {
       {filteredProducts.length === 0 ? (
         <ListRow contents={<ListRow.Texts type="1RowTypeA" top="조건에 맞는 상품이 없습니다." />} />
       ) : (
-        filteredProducts.map(product => (
-          <ListRow
-            key={product.id}
-            contents={
-              <ListRow.Texts
-                type="3RowTypeA"
-                top={product.name}
-                topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                middle={`연 이자율: ${product.annualRate}%`}
-                middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                bottom={`${formatCurrency(product.minMonthlyAmount)}원 ~ ${formatCurrency(product.maxMonthlyAmount)}원 | ${product.availableTerms}개월`}
-                bottomProps={{ fontSize: 13, color: colors.grey600 }}
-              />
-            }
-            onClick={() => {}}
-          />
-        ))
+        filteredProducts.map(product => {
+          const isSelected = selectedProductId === product.id;
+          return (
+            <ListRow
+              key={product.id}
+              contents={
+                <ListRow.Texts
+                  type="3RowTypeA"
+                  top={product.name}
+                  topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                  middle={`연 이자율: ${product.annualRate}%`}
+                  middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                  bottom={`${formatCurrency(product.minMonthlyAmount)}원 ~ ${formatCurrency(product.maxMonthlyAmount)}원 | ${product.availableTerms}개월`}
+                  bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                />
+              }
+              right={isSelected ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+              onClick={() => setSelectedProductId(product.id)}
+            />
+          );
+        })
       )}
 
       {/* 계산 결과 탭 내용 */}
