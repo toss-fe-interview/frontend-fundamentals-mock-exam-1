@@ -1,4 +1,5 @@
 import {
+  Assets,
   Border,
   colors,
   http,
@@ -43,6 +44,7 @@ export function SavingsCalculatorPage() {
   const [targetAmount, setTargetAmount] = useState<number>(0);
   const [monthlyPayment, setMonthlyPayment] = useState<number>(0);
   const [savingPeriod, setSavingPeriod] = useState<SavingPeriod>(SAVING_PERIOD_OPTIONS[1].value); // 12개월
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -71,6 +73,12 @@ export function SavingsCalculatorPage() {
     });
   }, [products, monthlyPayment, savingPeriod]);
 
+  // 선택된 상품 정보 (계산 결과 탭에서 사용 예정)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const selectedProduct = useMemo(() => {
+    return products.find(product => product.id === selectedProductId);
+  }, [products, selectedProductId]);
+
   const handleTargetAmountChange = useCallback((value: string | React.ChangeEvent<HTMLInputElement>) => {
     const stringValue = typeof value === 'string' ? value : value.target.value;
     setTargetAmount(parseNumberFromString(stringValue));
@@ -85,6 +93,10 @@ export function SavingsCalculatorPage() {
     if (isSavingPeriod(value)) {
       setSavingPeriod(value);
     }
+  }, []);
+
+  const handleProductSelect = useCallback((productId: string) => {
+    setSelectedProductId(prev => (prev === productId ? null : productId));
   }, []);
 
   return (
@@ -149,7 +161,8 @@ export function SavingsCalculatorPage() {
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          onClick={() => {}}
+          right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+          onClick={() => handleProductSelect(product.id)}
         />
       ))}
 
