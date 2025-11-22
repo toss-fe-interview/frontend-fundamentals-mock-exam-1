@@ -1,7 +1,7 @@
 import {
+  Assets,
   Border,
   colors,
-  ListHeader,
   ListRow,
   NavigationBar,
   SelectBottomSheet,
@@ -22,6 +22,8 @@ export function SavingsCalculatorPage() {
     setGoalAmount,
     setMonthlyAmount,
     setTerm,
+    selectedProductId,
+    handleSelectProduct,
     filteredProducts,
   } = useSavingsCalculator();
 
@@ -105,7 +107,23 @@ export function SavingsCalculatorPage() {
                 bottomProps={{ fontSize: 13, color: colors.grey600 }}
               />
             }
-            onClick={() => {}}
+            right={
+              selectedProductId === product.id ? (
+                <Assets.Icon name="icon-check-circle-green" />
+              ) : (
+                <div
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    border: `2px solid ${colors.grey300}`,
+                  }}
+                />
+              )
+            }
+            onClick={() => {
+              handleSelectProduct(product.id);
+            }}
           />
         ))}
 

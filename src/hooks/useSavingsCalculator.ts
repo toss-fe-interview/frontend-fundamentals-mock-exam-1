@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSavingsProducts } from './useSavingsProducts';
 
 export function useSavingsCalculator() {
@@ -7,6 +7,7 @@ export function useSavingsCalculator() {
   const [goalAmount, setGoalAmount] = useState<number | null>(null);
   const [monthlyAmount, setMonthlyAmount] = useState<number | null>(null);
   const [term, setTerm] = useState<number>(12);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const filteredProducts = useMemo(
     () =>
@@ -27,6 +28,19 @@ export function useSavingsCalculator() {
     [products, monthlyAmount, term]
   );
 
+  useEffect(() => {
+    if (
+      selectedProductId != null &&
+      !filteredProducts.some(product => product.id === selectedProductId)
+    ) {
+      setSelectedProductId(null);
+    }
+  }, [filteredProducts, selectedProductId]);
+
+  const handleSelectProduct = (productId: string) => {
+    setSelectedProductId(prev => (prev === productId ? null : productId));
+  };
+
   return {
     // 서버에서 가져온 원본 상태
     products,
@@ -42,6 +56,10 @@ export function useSavingsCalculator() {
     setGoalAmount,
     setMonthlyAmount,
     setTerm,
+
+    // 선택 상태 및 핸들러
+    selectedProductId,
+    handleSelectProduct,
 
     // 필터링된 상품 목록
     filteredProducts,
