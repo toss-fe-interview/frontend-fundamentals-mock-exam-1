@@ -32,6 +32,8 @@ export function SavingsCalculatorPage() {
   const [monthlyAmount, setMonthlyAmount] = useState<number>(0);
   const [term, setTerm] = useState<number>(0);
 
+  const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null);
+
   useEffect(() => {
     async function fetchProducts() {
       try {
@@ -115,8 +117,10 @@ export function SavingsCalculatorPage() {
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          right={<Assets.Icon name="icon-check-circle-green" />}
-          onClick={() => {}}
+          right={
+            <Assets.Icon name={selectedProduct?.id === product.id ? 'icon-check-circle-green' : 'icon-check-circle'} />
+          }
+          onClick={() => setSelectedProduct(product)}
         />
       ))}
 
