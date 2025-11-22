@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import {
   Assets,
   Border,
@@ -14,21 +14,15 @@ import {
 } from 'tosslib';
 
 export function SavingsCalculatorPage() {
+  const [savingsFilters, setSavingsFilters] = useState<SavingsFilters>({
+    targetAmount: undefined,
+    monthlyAmount: undefined,
+    term: undefined,
+  });
+
   return (
     <>
-      <NavigationBar title="적금 계산기" />
-
-      <Spacing size={16} />
-
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
-      </SelectBottomSheet>
+      <SavingsCalculator savingsFilters={savingsFilters} setSavingsFilters={setSavingsFilters} />
 
       <Spacing size={24} />
       <Border height={16} />
@@ -43,7 +37,7 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <SavingsProductsList />
+      <SavingsProductsList savingsFilters={savingsFilters} />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
@@ -171,10 +165,75 @@ function SavingsProductsListItem({ product }: { product: SavingsProduct }) {
   );
 }
 
-function SavingsProductsList() {
+function SavingsProductsList({ savingsFilters }: { savingsFilters: SavingsFilters }) {
   const savingsProducts = useSavingsProducts();
 
-  return savingsProducts.map(product => {
+  const filteredSavingsProducts = savingsProducts.filter(product => {
+    return (
+      (!savingsFilters.monthlyAmount ||
+        (product.maxMonthlyAmount >= savingsFilters.monthlyAmount &&
+          product.minMonthlyAmount <= savingsFilters.monthlyAmount)) &&
+      (!savingsFilters.term || product.availableTerms === savingsFilters.term)
+    );
+  });
+
+  return filteredSavingsProducts.map(product => {
     return <SavingsProductsListItem key={product.id} product={product} />;
   });
+}
+
+interface SavingsFilters {
+  targetAmount?: number;
+  monthlyAmount?: number;
+  term?: number;
+}
+
+function SavingsCalculator({
+  savingsFilters,
+  setSavingsFilters,
+}: {
+  savingsFilters: SavingsFilters;
+  setSavingsFilters: Dispatch<SetStateAction<SavingsFilters>>;
+}) {
+  return (
+    <>
+      <NavigationBar title="적금 계산기" />
+      <Spacing size={16} />
+
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={savingsFilters.targetAmount ? savingsFilters.targetAmount.toLocaleString('en-US') : ''}
+        onChange={e => {
+          setSavingsFilters({ ...savingsFilters, targetAmount: Number(e.target.value.replace(/[^0-9]/g, '')) });
+        }}
+      />
+      <Spacing size={16} />
+
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        value={savingsFilters.monthlyAmount ? savingsFilters.monthlyAmount.toLocaleString('en-US') : ''}
+        onChange={e => {
+          setSavingsFilters({ ...savingsFilters, monthlyAmount: Number(e.target.value.replace(/[^0-9]/g, '')) });
+        }}
+      />
+      <Spacing size={16} />
+
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={savingsFilters.term}
+        onChange={value => {
+          setSavingsFilters({ ...savingsFilters, term: value });
+        }}
+      >
+        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
+        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
+        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
+      </SelectBottomSheet>
+    </>
+  );
 }
