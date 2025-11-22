@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import {
   Assets,
   Border,
   colors,
+  http,
   ListHeader,
   ListRow,
   NavigationBar,
@@ -41,35 +43,7 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 3.2%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'100,000원 ~ 500,000원 | 12개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        right={<Assets.Icon name="icon-check-circle-green" />}
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 2.8%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'50,000원 ~ 1,000,000원 | 24개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
+      <SavingsProductsList />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
@@ -150,4 +124,57 @@ export function SavingsCalculatorPage() {
       {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
     </>
   );
+}
+
+interface SavingsProduct {
+  id: string;
+  name: string;
+  annualRate: number;
+  minMonthlyAmount: number;
+  maxMonthlyAmount: number;
+  availableTerms: number;
+}
+
+function useSavingsProducts() {
+  const [response, setResponse] = useState<SavingsProduct[]>([]);
+
+  useEffect(() => {
+    async function fetchSavingsProducts() {
+      const response = await http.get<SavingsProduct[]>('/api/savings-products');
+      setResponse(response);
+    }
+
+    fetchSavingsProducts();
+  }, []);
+
+  return response;
+}
+
+function SavingsProductsListItem({ product }: { product: SavingsProduct }) {
+  return (
+    <ListRow
+      key={product.id}
+      contents={
+        <ListRow.Texts
+          type="3RowTypeA"
+          top={product.name}
+          topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+          middle={`연 이자율: ${product.annualRate}%`}
+          middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+          bottom={`${product.minMonthlyAmount}원 ~ ${product.maxMonthlyAmount}원 | ${product.availableTerms}개월`}
+          bottomProps={{ fontSize: 13, color: colors.grey600 }}
+        />
+      }
+      right={<Assets.Icon name="icon-check-circle-green" />}
+      onClick={() => {}}
+    />
+  );
+}
+
+function SavingsProductsList() {
+  const savingsProducts = useSavingsProducts();
+
+  return savingsProducts.map(product => {
+    return <SavingsProductsListItem key={product.id} product={product} />;
+  });
 }
