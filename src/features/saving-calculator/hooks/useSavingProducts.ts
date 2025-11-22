@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { SavingsProduct } from '../types';
 import { getSavingProducts } from '../api/getSavingProducts';
+import useSavingStore from '../store/savingStore';
+import { useFilteredSavingProducts } from './useFilteredSavingProducts';
 
-function useSavingProducts() {
-  const [savingProducts, setSavingProducts] = useState<SavingsProduct[]>([]);
+export function useSavingProducts() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+
+  const { savingProducts, setSavingProducts, monthlyPayment, term } = useSavingStore();
+  const { filteredProducts, recommendedProducts } = useFilteredSavingProducts(savingProducts, monthlyPayment, term);
 
   useEffect(() => {
     const fetchSavingProducts = async () => {
@@ -21,9 +24,7 @@ function useSavingProducts() {
     };
 
     fetchSavingProducts();
-  }, []);
+  }, [setSavingProducts]);
 
-  return { savingProducts, isLoading, error };
+  return { filteredProducts, recommendedProducts, isLoading, error };
 }
-
-export default useSavingProducts;

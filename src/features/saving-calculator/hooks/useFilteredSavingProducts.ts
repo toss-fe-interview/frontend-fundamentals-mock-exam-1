@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SavingsProduct } from '../types';
 
-function useFilteredSavingProducts(products: SavingsProduct[], monthlyPayment: number, term: number) {
+export function useFilteredSavingProducts(products: SavingsProduct[], monthlyPayment: number, term: number) {
   const [filteredProducts, setFilteredProducts] = useState<SavingsProduct[]>(products);
   const [recommendedProducts, setRecommendedProducts] = useState<SavingsProduct[]>([]);
 
@@ -29,5 +29,3 @@ function useFilteredSavingProducts(products: SavingsProduct[], monthlyPayment: n
 
   return { filteredProducts, recommendedProducts };
 }
-
-export default useFilteredSavingProducts;

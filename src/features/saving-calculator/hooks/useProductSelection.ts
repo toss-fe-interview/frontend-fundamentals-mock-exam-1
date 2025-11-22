@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import type { SavingsProduct } from '../types';
+import { SavingsProduct } from '../types';
 
-function useProductSelection() {
+export function useProductSelection() {
   const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null);
 
   return { selectedProduct, setSelectedProduct };
 }
-
-export default useProductSelection;

@@ -1,24 +1,9 @@
+import useSavingStore from '../store/savingStore';
 import type { SavingsProduct } from '../types';
 
-interface UseSavingsCalculatorParams {
-  targetAmount: number;
-  monthlyPayment: number;
-  term: number;
-  selectedProduct: SavingsProduct | null;
-}
+export function useSavingsCalculator(selectedProduct: SavingsProduct) {
+  const { targetAmount, monthlyPayment, term } = useSavingStore(state => state);
 
-interface UseSavingsCalculatorResult {
-  expectedAmount: number;
-  difference: number;
-  recommendedMonthlyPayment: number;
-}
-
-function useSavingsCalculator({
-  targetAmount,
-  monthlyPayment,
-  term,
-  selectedProduct,
-}: UseSavingsCalculatorParams): UseSavingsCalculatorResult {
   if (!selectedProduct) {
     return {
       expectedAmount: 0,
@@ -46,5 +31,3 @@ function useSavingsCalculator({
     recommendedMonthlyPayment,
   };
 }
-
-export default useSavingsCalculator;

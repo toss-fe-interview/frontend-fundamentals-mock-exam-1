@@ -6,3 +6,5 @@ export interface SavingsProduct {
   maxMonthlyAmount: number;
   availableTerms: number;
 }
+
+export type SavingCalculatorTab = 'products' | 'results';
