@@ -1,7 +1,7 @@
 import useSavingStore from '../store/savingStore';
 import type { SavingsProduct } from '../types';
 
-export function useSavingsCalculator(selectedProduct: SavingsProduct) {
+export function useSavingsCalculator(selectedProduct: SavingsProduct | null) {
   const { targetAmount, monthlyPayment, term } = useSavingStore(state => state);
 
   if (!selectedProduct) {

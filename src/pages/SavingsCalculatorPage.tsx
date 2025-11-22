@@ -7,15 +7,13 @@ import {
   CalculationResults,
   RecommendedProductList,
 } from 'features/saving-calculator/components';
-import { SavingCalculatorTab, SavingsProduct } from 'features/saving-calculator/types';
+import { SavingCalculatorTab } from 'features/saving-calculator/types';
 
 export function SavingsCalculatorPage() {
   const { selectedProduct, setSelectedProduct } = useProductSelection();
   const { filteredProducts, recommendedProducts, isLoading, error } = useSavingProducts();
   const { currentTab, setCurrentTab } = useTab();
-  const { expectedAmount, difference, recommendedMonthlyPayment } = useSavingsCalculator(
-    selectedProduct as SavingsProduct
-  );
+  const { expectedAmount, difference, recommendedMonthlyPayment } = useSavingsCalculator(selectedProduct);
 
   return (
     <>
