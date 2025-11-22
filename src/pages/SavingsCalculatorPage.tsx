@@ -20,10 +20,12 @@ export function SavingsCalculatorPage() {
     term: undefined,
   });
 
-  const [selectedSavingsProductId, setSelectedSavingsProductId] = useState<string | undefined>(undefined);
+  const [selectedSavingsProduct, setSelectedSavingsProduct] = useState<SavingsProduct | undefined>(undefined);
+
+  const [selectedTab, setSelectedTab] = useState<string>('products');
 
   function onSelectSavingsProduct(product: SavingsProduct) {
-    setSelectedSavingsProductId(product.id);
+    setSelectedSavingsProduct(product);
   }
 
   return (
@@ -34,98 +36,41 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={() => {}}>
-        <Tab.Item value="products" selected={true}>
+      <Tab onChange={value => setSelectedTab(value)}>
+        <Tab.Item value="products" selected={selectedTab === 'products'}>
           적금 상품
         </Tab.Item>
-        <Tab.Item value="results" selected={false}>
+        <Tab.Item value="results" selected={selectedTab === 'results'}>
           계산 결과
         </Tab.Item>
       </Tab>
 
-      <SavingsProductsList
-        savingsFilters={savingsFilters}
-        selectedId={selectedSavingsProductId}
-        onSelect={onSelectSavingsProduct}
-      />
+      {selectedTab === 'products' && (
+        <SavingsProductsList
+          savingsFilters={savingsFilters}
+          selectedId={selectedSavingsProduct?.id}
+          onSelect={onSelectSavingsProduct}
+        />
+      )}
 
-      {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
-      {/* <Spacing size={8} />
+      {selectedTab === 'results' && (
+        <>
+          <Spacing size={8} />
+          <SavingsCalculateResult savingsFilters={savingsFilters} savingsProduct={selectedSavingsProduct} />
+          <Spacing size={8} />
+          <Border height={16} />
+          <Spacing size={8} />
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="예상 수익 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`1,000,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
+          <Spacing size={12} />
+          <SavingsProductsRecommendList
+            savingsFilters={savingsFilters}
+            selectedId={selectedSavingsProduct?.id}
+            onSelect={onSelectSavingsProduct}
           />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="목표 금액과의 차이"
-            topProps={{ color: colors.grey600 }}
-            bottom={`-500,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="추천 월 납입 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`100,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-
-      <Spacing size={8} />
-      <Border height={16} />
-      <Spacing size={8} />
-
-      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-      <Spacing size={12} />
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 3.2%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`100,000원 ~ 500,000원 | 12개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 2.8%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-
-      <Spacing size={40} /> */}
-
-      {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
-      {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
+          <Spacing size={40} />
+        </>
+      )}
     </>
   );
 }
@@ -174,16 +119,14 @@ function SavingsProductsList({
     );
   });
 
-  return filteredSavingsProducts.map(product => {
-    return (
-      <SavingsProductsListItem
-        key={product.id}
-        product={product}
-        selected={product.id === selectedId}
-        onSelect={onSelect}
-      />
-    );
-  });
+  return filteredSavingsProducts.map(product => (
+    <SavingsProductsListItem
+      key={product.id}
+      product={product}
+      selected={product.id === selectedId}
+      onSelect={onSelect}
+    />
+  ));
 }
 
 function SavingsProductsListItem({
@@ -271,4 +214,101 @@ function SavingsCalculator({
       </SelectBottomSheet>
     </>
   );
+}
+
+function SavingsCalculateResult({
+  savingsFilters,
+  savingsProduct,
+}: {
+  savingsFilters: SavingsFilters;
+  savingsProduct?: SavingsProduct;
+}) {
+  if (!savingsFilters.monthlyAmount || !savingsFilters.term || !savingsFilters.targetAmount || !savingsProduct) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />;
+  }
+
+  // 최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)
+  const expectedAmount =
+    savingsFilters.monthlyAmount * savingsProduct.availableTerms * (1 + savingsProduct.annualRate * 0.5);
+
+  // 목표 금액과의 차이 = 목표 금액 - 예상 수익 금액
+  const amountDifference = savingsFilters.targetAmount - expectedAmount;
+
+  // 추천 월 납입액 = 목표 금액 ÷ (저축 기간 * (1 + 연이자율 * 0.5))
+  const recommendedMonthlyAmount =
+    savingsFilters.targetAmount / (savingsProduct.availableTerms * (1 + savingsProduct.annualRate * 0.5));
+
+  return (
+    <>
+      <ListRow
+        contents={
+          <ListRow.Texts
+            type="2RowTypeA"
+            top="예상 수익 금액"
+            topProps={{ color: colors.grey600 }}
+            bottom={`${(Math.round(expectedAmount / 1000) * 1000).toLocaleString('en-US')}원`}
+            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+          />
+        }
+      />
+      <ListRow
+        contents={
+          <ListRow.Texts
+            type="2RowTypeA"
+            top="목표 금액과의 차이"
+            topProps={{ color: colors.grey600 }}
+            bottom={`${(Math.round(amountDifference / 1000) * 1000).toLocaleString('en-US')}원`}
+            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+          />
+        }
+      />
+      <ListRow
+        contents={
+          <ListRow.Texts
+            type="2RowTypeA"
+            top="추천 월 납입 금액"
+            topProps={{ color: colors.grey600 }}
+            bottom={`${(Math.round(recommendedMonthlyAmount / 1000) * 1000).toLocaleString('en-US')}원`}
+            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+          />
+        }
+      />
+    </>
+  );
+}
+
+function SavingsProductsRecommendList({
+  savingsFilters,
+  selectedId,
+  onSelect,
+}: {
+  savingsFilters: SavingsFilters;
+  selectedId: string | undefined;
+  onSelect?: (product: SavingsProduct) => void;
+}) {
+  const savingsProducts = useSavingsProducts();
+
+  const filteredSavingsProducts = savingsProducts.filter(product => {
+    return (
+      (!savingsFilters.monthlyAmount ||
+        (product.maxMonthlyAmount >= savingsFilters.monthlyAmount &&
+          product.minMonthlyAmount <= savingsFilters.monthlyAmount)) &&
+      (!savingsFilters.term || product.availableTerms === savingsFilters.term)
+    );
+  });
+
+  const recommendedSavingsProducts = filteredSavingsProducts
+    .sort((a, b) => {
+      return b.annualRate - a.annualRate;
+    })
+    .slice(0, 2);
+
+  return recommendedSavingsProducts.map(product => (
+    <SavingsProductsListItem
+      key={product.id}
+      product={product}
+      selected={product.id === selectedId}
+      onSelect={onSelect}
+    />
+  ));
 }
