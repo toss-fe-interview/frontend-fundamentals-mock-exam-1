@@ -17,14 +17,6 @@ export function SavingsCalculatorPage() {
     selectedProduct as SavingsProduct
   );
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Error: {error.message}</div>;
-  }
-
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -51,6 +43,8 @@ export function SavingsCalculatorPage() {
           products={filteredProducts}
           selectedProductId={selectedProduct?.id}
           onSelectProduct={setSelectedProduct}
+          isLoading={isLoading}
+          error={error}
         />
       )}
 
