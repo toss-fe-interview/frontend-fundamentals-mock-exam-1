@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SavingCalculatorTab } from '../types';
 
 export function useTab() {
-  const [tabValue, setTabValue] = useState<SavingCalculatorTab>('products');
+  const [currentTab, setCurrentTab] = useState<SavingCalculatorTab>('products');
 
-  return { tabValue, setTabValue };
+  return { currentTab, setCurrentTab };
 }

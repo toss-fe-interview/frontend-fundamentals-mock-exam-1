@@ -12,7 +12,7 @@ import { SavingCalculatorTab, SavingsProduct } from 'features/saving-calculator/
 export function SavingsCalculatorPage() {
   const { selectedProduct, setSelectedProduct } = useProductSelection();
   const { filteredProducts, recommendedProducts, isLoading, error } = useSavingProducts();
-  const { tabValue, setTabValue } = useTab();
+  const { currentTab, setCurrentTab } = useTab();
   const { expectedAmount, difference, recommendedMonthlyPayment } = useSavingsCalculator(
     selectedProduct as SavingsProduct
   );
@@ -37,16 +37,16 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={value => setTabValue(value as SavingCalculatorTab)}>
-        <Tab.Item value="products" selected={tabValue === 'products'}>
+      <Tab onChange={value => setCurrentTab(value as SavingCalculatorTab)}>
+        <Tab.Item value="products" selected={currentTab === 'products'}>
           적금 상품
         </Tab.Item>
-        <Tab.Item value="results" selected={tabValue === 'results'}>
+        <Tab.Item value="results" selected={currentTab === 'results'}>
           계산 결과
         </Tab.Item>
       </Tab>
 
-      {tabValue === 'products' && (
+      {currentTab === 'products' && (
         <ProductList
           products={filteredProducts}
           selectedProductId={selectedProduct?.id}
@@ -54,7 +54,7 @@ export function SavingsCalculatorPage() {
         />
       )}
 
-      {tabValue === 'results' && (
+      {currentTab === 'results' && (
         <>
           {!selectedProduct ? (
             <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />
