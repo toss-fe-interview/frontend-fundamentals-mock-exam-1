@@ -15,6 +15,7 @@
     "react-dom": "^18",
     "react-hook-form": "^7.66.1",
     "react-router-dom": "^7.1.1",
+    "react-spinners": "^0.17.0",
     "tosslib": "file:./tosslib.tgz"
   },
   "devDependencies": {

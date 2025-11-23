@@ -24,8 +24,8 @@ export function SavingsForm() {
     debounce(() => {
       const values = getValues();
       setForm({
-        goalAmount: parseAmount(values.goalAmount),
-        monthlyAmount: parseAmount(values.monthlyAmount),
+        goalAmount: parseAmount(values.goalAmount) ?? 0,
+        monthlyAmount: parseAmount(values.monthlyAmount) ?? 0,
         term: values.term,
       });
     }, 700),
