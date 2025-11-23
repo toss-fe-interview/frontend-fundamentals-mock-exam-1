@@ -6,10 +6,10 @@ import { Assets, colors, ListRow } from 'tosslib';
 
 type ProductListProps = {
   filter: Filter;
-  selectedProductId: string | undefined;
-  setSelectedProductId: (productId: string) => void;
+  selectedProduct: SavingsProduct | undefined;
+  setSelectedProduct: (product: SavingsProduct) => void;
 };
-const ProductList = ({ filter, selectedProductId, setSelectedProductId }: ProductListProps) => {
+const ProductList = ({ filter, selectedProduct, setSelectedProduct }: ProductListProps) => {
   const data = useGetData<SavingsProduct[]>('/api/savings-products');
   const [filteredData, setFilteredData] = useState<SavingsProduct[]>([]);
 
@@ -30,12 +30,6 @@ const ProductList = ({ filter, selectedProductId, setSelectedProductId }: Produc
     }
   }, [data, filter]);
 
-  useEffect(() => {
-    if (data && !selectedProductId) {
-      setSelectedProductId(data[0].id);
-    }
-  }, [data, selectedProductId, setSelectedProductId]);
-
   return (
     <>
       {filteredData?.map(product => (
@@ -52,8 +46,8 @@ const ProductList = ({ filter, selectedProductId, setSelectedProductId }: Produc
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
-          onClick={() => setSelectedProductId(product.id)}
+          right={selectedProduct?.id === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+          onClick={() => setSelectedProduct(product)}
         />
       ))}
     </>
