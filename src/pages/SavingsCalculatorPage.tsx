@@ -1,6 +1,12 @@
-import { CalculationResult, RecomendSavingsProducts, SavingsCalculator, SavingsProductItem } from 'components';
+import {
+  CalculationResult,
+  RecomendSavingsProducts,
+  SavingsCalculator,
+  SavingsCalculatorTab,
+  SavingsProductItem,
+} from 'components';
 import { useSavingsProducts } from 'services';
-import { Border, ListRow, Spacing, Tab } from 'tosslib';
+import { Border, ListRow, Spacing } from 'tosslib';
 
 export function SavingsCalculatorPage() {
   const {
@@ -32,14 +38,7 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={value => changeTab(value)}>
-        <Tab.Item value="products" selected={selectedTab === 'products'}>
-          적금 상품
-        </Tab.Item>
-        <Tab.Item value="results" selected={selectedTab === 'results'}>
-          계산 결과
-        </Tab.Item>
-      </Tab>
+      <SavingsCalculatorTab selectedTab={selectedTab} onChange={changeTab} />
 
       {selectedTab === 'products' &&
         filteredProducts.map(({ id, name, annualRate, minMonthlyAmount, maxMonthlyAmount, availableTerms }) => (
