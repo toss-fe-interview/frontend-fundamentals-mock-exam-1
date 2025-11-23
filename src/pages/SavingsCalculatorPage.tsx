@@ -9,12 +9,14 @@ export function SavingsCalculatorPage() {
 
       <Spacing size={16} />
 
+      {/** 목표 금액, 월 납입앱, 저축 기간 입력 폼 */}
       <SavingsInputForm />
 
       <Spacing size={24} />
       <Border height={16} />
       <Spacing size={8} />
 
+      {/** 적금 상품 리스트, 계산 결과 제공 탭 */}
       <SavingsCalculatorTabs />
     </>
   );

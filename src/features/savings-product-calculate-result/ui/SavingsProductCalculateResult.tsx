@@ -1,6 +1,7 @@
 import { colors, ListRow } from 'tosslib';
 import { useCalculateSavingsResult } from '../model/useCalculateSavingsResult';
 
+/** 적금 수익 계산 결과 */
 export default function SavingsProductCalculateResult() {
   const result = useCalculateSavingsResult();
 
@@ -8,6 +9,7 @@ export default function SavingsProductCalculateResult() {
 
   return (
     <>
+      {/** 예상 수익 금액 */}
       <ListRow
         contents={
           <ListRow.Texts
@@ -19,6 +21,8 @@ export default function SavingsProductCalculateResult() {
           />
         }
       />
+
+      {/** 목표 금액과의 차이 */}
       <ListRow
         contents={
           <ListRow.Texts
@@ -30,6 +34,8 @@ export default function SavingsProductCalculateResult() {
           />
         }
       />
+
+      {/** 추천 월 납입 금액 */}
       <ListRow
         contents={
           <ListRow.Texts

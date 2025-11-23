@@ -10,7 +10,6 @@ export default function SavingsInputForm() {
   const [availableTerms, setAvailableTerms] = useAtom(availableTermsAtom);
 
   const handleGoalAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
-    console.log(event.target.value);
     const newGoalAmountChange = event.target.value;
 
     setGoalAmount(newGoalAmountChange);
@@ -28,6 +27,7 @@ export default function SavingsInputForm() {
 
   return (
     <>
+      {/** 목표 금액 */}
       <TextField
         label="목표 금액"
         placeholder="목표 금액을 입력하세요"
@@ -35,7 +35,10 @@ export default function SavingsInputForm() {
         value={goalAmount}
         onChange={handleGoalAmountChange}
       />
+
       <Spacing size={16} />
+
+      {/** 월 납입액 */}
       <TextField
         label="월 납입액"
         placeholder="희망 월 납입액을 입력하세요"
@@ -43,7 +46,10 @@ export default function SavingsInputForm() {
         value={monthlyAmount}
         onChange={handleMonthlyAmountChange}
       />
+
       <Spacing size={16} />
+
+      {/** 저축 기간 */}
       <SelectBottomSheet
         label="저축 기간"
         title="저축 기간을 선택해주세요"

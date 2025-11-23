@@ -2,6 +2,7 @@ import { useGetSavingsProducts } from '@/entities/savings-product/model/useGetSa
 import { savingsInputAtom } from '@/features/savings-product-input/model/savingsInput.atoms';
 import { useAtomValue } from 'jotai';
 
+/** 적금 상품 전체 리스트에서 조건에 맞는 상품만 필터링 */
 export const useGetSavingsProductList = () => {
   const { monthlyAmount, availableTerms } = useAtomValue(savingsInputAtom);
 

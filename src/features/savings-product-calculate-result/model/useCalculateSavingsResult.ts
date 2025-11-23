@@ -3,6 +3,15 @@ import { selectedSavingsProductAtom } from '@/features/savings-product-select/mo
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 
+/**
+ * 적금 수익 계산 훅
+ *
+ * - 사용자가 선택한 적금 상품
+ * - 사용자가 입력한 목표 금액, 월 납입액, 저축 기간
+ * 에 따라 값이 달라짐
+ *
+ * @returns 예상 수익 금액, 목표 금액과의 차이, 추천 월 납입액
+ */
 export const useCalculateSavingsResult = () => {
   const selectedSavingsProduct = useAtomValue(selectedSavingsProductAtom);
   const { goalAmount: _goalAmount, monthlyAmount: _monthlyAmount, availableTerms } = useAtomValue(savingsInputAtom);
