@@ -27,9 +27,12 @@ export function SavingsCalculatorPage() {
   const [products, setProducts] = useState<SavingsProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // 아래 3개 값은 서로 연관성이 높으므로, 별도 state가 아닌 단일 객체 state로 관리할지 생각해보기
   const [goalAmount, setGoalAmount] = useState<number | null>(null);
   const [monthlyAmount, setMonthlyAmount] = useState<number | null>(null);
   const [term, setTerm] = useState(12);
+
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const getProducts = async () => {
     let products: SavingsProduct[] = [];
@@ -129,9 +132,9 @@ export function SavingsCalculatorPage() {
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          // @TOOD: 선택 기능 구현하여 조건부로 right 아이콘 표시
-          right={<Assets.Icon name="icon-check-circle-green" />}
-          onClick={() => {}}
+          right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+          // TODO: 외부 함수로 분리할지 고민
+          onClick={() => setSelectedProductId(product.id)}
         />
       ))}
 
