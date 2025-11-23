@@ -6,7 +6,6 @@ interface Props extends SavingsProduct {
   onClick: () => void;
 }
 const SavingsProductItem = ({
-  id,
   name,
   annualRate,
   minMonthlyAmount,
