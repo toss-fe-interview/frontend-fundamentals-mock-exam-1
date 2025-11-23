@@ -28,9 +28,9 @@ const calculateRecommendedMonthlyPayment = (targetAmount: number, term: number, 
 export function SavingsCalculatorPage() {
   const { data } = useSuspenseQuery(getSavingsProductsQueryOptions());
 
-  const [targetAmount, setTargetAmount] = useState(1000000);
-  const [monthlyPayment, setMonthlyPayment] = useState(50000);
-  const [term, setTerm] = useState(12);
+  const [targetAmount, setTargetAmount] = useState(0);
+  const [monthlyPayment, setMonthlyPayment] = useState(0);
+  const [term, setTerm] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null);
   const [selectedTab, setSelectedTab] = useState<string>('products');
 
