@@ -15,16 +15,16 @@ const ProductList = ({ filter, selectedProductId, setSelectedProductId }: Produc
 
   useEffect(() => {
     if (data && filter) {
-      if (!filter.monthlyPayment) {
-        setFilteredData(data);
+      const filteredDateData = data.filter(d => d.availableTerms === filter.term);
+
+      if (filter.monthlyPayment === 0) {
+        setFilteredData(filteredDateData);
         return;
       }
 
-      const filtered = data.filter(
+      const filtered = filteredDateData.filter(
         product =>
-          product.minMonthlyAmount <= filter.monthlyPayment &&
-          product.maxMonthlyAmount >= filter.monthlyPayment &&
-          product.availableTerms <= filter.term
+          product.minMonthlyAmount <= filter.monthlyPayment && product.maxMonthlyAmount >= filter.monthlyPayment
       );
       setFilteredData(filtered);
     }
