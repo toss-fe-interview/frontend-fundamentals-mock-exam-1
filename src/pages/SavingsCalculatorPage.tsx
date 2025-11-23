@@ -5,39 +5,18 @@ import { formatAmount } from 'utils/utils';
 import { SwitchComponent, TabsComponent } from 'components/shared';
 import { useTabsHooks } from 'hooks/shared/use-tabs-hooks';
 import { SavingsForm } from 'components/savings/savings-form';
-import { savingsFormAtom } from 'store/client/savings/savings-form-atom';
 import { LoadingSpinner } from 'components/shared/loading-spinner';
-import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
-import type { SavingsProductResponse } from 'store/server/savings/savings-type';
-const tabs = [
-  { label: '적금 상품', value: 'products' },
-  { label: '계산 결과', value: 'results' },
-];
+import { useSavingsHooks } from 'hooks/savings/use-savings-hooks';
 
 export function SavingsCalculatorPage() {
   const { data: savingsProducts, isLoading } = useSavingsProducts();
   const { selectedTab, handleTabChange } = useTabsHooks<'products' | 'results'>('products');
-  const form = useAtomValue(savingsFormAtom);
+  const { tabs, isFilterAvailable, filterCondition, clickProduct, isSelectedProduct } = useSavingsHooks();
 
-  const filterdCondition = (product: SavingsProductResponse) => {
-    return (
-      form.goalAmount >= form.monthlyAmount &&
-      product.minMonthlyAmount < form.monthlyAmount &&
-      product.maxMonthlyAmount > form.monthlyAmount &&
-      product.availableTerms === form.term
-    );
-  };
-  //   - 납입액
-  //     - `product.minMonthlyAmount` (최소 월 납입액)보다 크고
-  //     - `product.maxMonthlyAmount` (최대 월 납입액)보다 작아야 함
-  // - 저축 기간
-  //     - `product.availableTerms` (저축 기간)와 동일해야 함
-
-  const isValidFormValue = form.goalAmount > 0 && form.monthlyAmount > 0 && form.term !== undefined;
   const filterdSavingsProducts = useMemo(() => {
-    return isValidFormValue ? savingsProducts?.filter(filterdCondition) : savingsProducts;
-  }, [savingsProducts, filterdCondition]);
+    return isFilterAvailable ? savingsProducts?.filter(filterCondition) : savingsProducts;
+  }, [savingsProducts, filterCondition]);
 
   return (
     <>
@@ -62,6 +41,7 @@ export function SavingsCalculatorPage() {
                   {filterdSavingsProducts?.map(product => (
                     <SavingsCardComponent
                       key={product.id}
+                      isSelected={isSelectedProduct?.id === product.id}
                       listRowTextsProps={{
                         type: '3RowTypeA',
                         top: product.name || '',
@@ -74,7 +54,7 @@ export function SavingsCalculatorPage() {
                         bottomProps: { fontSize: 13, color: colors.grey600 },
                       }}
                       onClick={() => {
-                        console.log(product);
+                        clickProduct(product);
                       }}
                     />
                   ))}

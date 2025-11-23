@@ -6,15 +6,17 @@ type ListRowTextsProps = ComponentProps<typeof ListRow.Texts>;
 export function SavingsCardComponent({
   listRowTextsProps,
   onClick,
+  isSelected = false,
 }: {
   listRowTextsProps: ListRowTextsProps;
   onClick: () => void;
+  isSelected?: boolean;
 }) {
   return (
     <>
       <ListRow
         contents={<ListRow.Texts {...listRowTextsProps} />}
-        right={<Assets.Icon name="icon-check-circle-green" />}
+        right={isSelected ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
         onClick={onClick}
       />
     </>
