@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { SavingsProductItem } from 'components';
+import { SavingsCalculator, SavingsProductItem } from 'components';
+import { SavingsProduct } from 'models';
 import { getSavingsProductsQueryOptions } from 'queries';
+import { useState } from 'react';
 import {
   Assets,
   Border,
@@ -14,24 +16,53 @@ import {
   TextField,
 } from 'tosslib';
 
+const filterProducts = (data: SavingsProduct[], monthlyPayment: number, term: number) =>
+  data.filter(({ minMonthlyAmount, maxMonthlyAmount, availableTerms }) => {
+    const isTargetAmountValid = monthlyPayment >= minMonthlyAmount && monthlyPayment <= maxMonthlyAmount;
+    const isTermValid = term === availableTerms;
+
+    return isTargetAmountValid && isTermValid;
+  });
+
 export function SavingsCalculatorPage() {
   const { data } = useSuspenseQuery(getSavingsProductsQueryOptions());
 
+  const [targetAmount, setTargetAmount] = useState(0);
+  const [monthlyPayment, setMonthlyPayment] = useState(0);
+  const [term, setTerm] = useState(0);
+
+  const handleTargetAmount = (value: string) => {
+    const number = Number(value.replace(/,/g, ''));
+    if (isNaN(number)) {
+      return;
+    }
+    setTargetAmount(number);
+  };
+
+  const handleMonthlyPayment = (value: string) => {
+    const number = Number(value.replace(/,/g, ''));
+    if (isNaN(number)) {
+      return;
+    }
+    setMonthlyPayment(number);
+  };
+
+  const handleTerm = (value: number) => {
+    setTerm(value);
+  };
+
+  const filteredProducts = filterProducts(data, monthlyPayment, term);
+
   return (
     <>
-      <NavigationBar title="적금 계산기" />
-
-      <Spacing size={16} />
-
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
-      </SelectBottomSheet>
+      <SavingsCalculator
+        targetAmount={targetAmount}
+        monthlyPayment={monthlyPayment}
+        term={term}
+        onTargetAmount={handleTargetAmount}
+        onMonthlyPayment={handleMonthlyPayment}
+        onTerm={handleTerm}
+      />
 
       <Spacing size={24} />
       <Border height={16} />
@@ -46,7 +77,7 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      {data.map(({ id, name, annualRate, minMonthlyAmount, maxMonthlyAmount, availableTerms }) => (
+      {filteredProducts.map(({ id, name, annualRate, minMonthlyAmount, maxMonthlyAmount, availableTerms }) => (
         <SavingsProductItem
           key={id}
           id={id}
