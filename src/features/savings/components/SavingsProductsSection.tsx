@@ -1,19 +1,35 @@
 import { ListRow, Spacing, colors } from 'tosslib';
 import { useSavingsProducts } from '../hooks/useSavingsProducts';
+import type { SavingsProduct } from '../types';
 
-export function SavingsProductsSection() {
+type Props = {
+  monthlyAmount: number | null;
+  termMonths: number;
+};
+
+export function SavingsProductsSection({ monthlyAmount, termMonths }: Props) {
   const { products, loading, error } = useSavingsProducts();
+
+  const filteredProducts: SavingsProduct[] =
+    monthlyAmount == null
+      ? products
+      : products.filter(product => {
+          const inAmountRange = monthlyAmount >= product.minMonthlyAmount && monthlyAmount <= product.maxMonthlyAmount;
+          const termMatches = product.availableTerms === termMonths;
+          return inAmountRange && termMatches;
+        });
 
   return (
     <>
       <Spacing size={8} />
 
       {loading && <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 불러오는 중입니다..." />} />}
+
       {error && <ListRow contents={<ListRow.Texts type="1RowTypeA" top={error} />} />}
 
       {!loading &&
         !error &&
-        products.map(product => (
+        filteredProducts.map(product => (
           <ListRow
             key={product.id}
             contents={
