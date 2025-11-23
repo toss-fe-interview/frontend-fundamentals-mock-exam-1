@@ -3,11 +3,11 @@ import { useSavingsProducts } from 'store/server/savings/savings-query';
 import { SavingsCardComponent } from 'components/savings/savings-card-component';
 import { formatAmount } from 'utils/utils';
 import { SwitchComponent, TabsComponent } from 'components/shared';
-import { useTabsHooks } from 'hooks/shared/use-tabs-hooks';
+import { useTabsHooks } from 'business/hooks/shared/use-tabs-hooks';
 import { SavingsForm } from 'components/savings/savings-form';
 import { LoadingSpinner } from 'components/shared/loading-spinner';
 import { useMemo } from 'react';
-import { useSavingsHooks } from 'hooks/savings/use-savings-hooks';
+import { useSavingsHooks } from 'business/hooks/savings/use-savings-hooks';
 
 export function SavingsCalculatorPage() {
   const { data: savingsProducts, isLoading } = useSavingsProducts();
@@ -18,6 +18,17 @@ export function SavingsCalculatorPage() {
     return isFilterAvailable ? savingsProducts?.filter(filterCondition) : savingsProducts;
   }, [savingsProducts, filterCondition]);
 
+  //   적금 상품 목록에서 사용자가 선택한 적금 상품에 대해 아래 공식에 맞게 금액을 계산해주세요.
+
+  // - 예상 수익 금액
+  //     - 공식: `최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)`
+  // - 목표 금액과의 차이
+  //     - 공식: `목표 금액과의 차이 = 목표 금액 - 예상 수익 금액`
+  // - 추천 월 납입 금액
+  //     - 공식: `월 납입액 = 목표 금액 ÷ (저축 기간 * (1 + 연이자율 * 0.5))`
+  //     - 1,000원 단위로 반올림
+
+  // 만약 사용자가 적금 상품을 선택하지 않았다면 “상품을 선택해주세요”를 출력해주세요.
   return (
     <>
       <NavigationBar title="적금 계산기" />
