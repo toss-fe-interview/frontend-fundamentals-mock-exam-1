@@ -88,7 +88,7 @@ export function SavingsInputSection(props: SavingsInputSectionProps) {
       </SelectBottomSheet>
 
       <Spacing size={8} />
-      <div style={{ color: colors.grey600, fontSize: 13 }}>
+      <div style={{ color: colors.grey600, fontSize: 13, padding: '16px 20px' }}>
         기본 12개월 기준으로 적금 상품을 보여드려요. 다른 기간을 원하시면 저축 기간을 변경해 주세요.
       </div>
     </>

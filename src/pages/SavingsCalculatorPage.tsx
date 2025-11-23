@@ -1,4 +1,4 @@
-import { Border, NavigationBar, Spacing, Tab } from 'tosslib';
+import { Border, NavigationBar, Spacing } from 'tosslib';
 import { useEffect, useMemo, useState } from 'react';
 import type { CalculationResult, FilterStatus, SavingsProduct, UserInput } from '../features/savings-calculator/types';
 import { useSavingsProducts } from '../features/savings-calculator/hooks/useSavingsProducts';
@@ -8,6 +8,7 @@ import { getRecommendedProducts } from '../features/savings-calculator/domain/ge
 import { calculateResult } from '../features/savings-calculator/domain/calculateResult';
 import { SavingsInputSection } from '../features/savings-calculator/components/SavingsInputSection';
 import { SavingsProductsPanel } from '../features/savings-calculator/components/SavingsProductsPanel';
+import { SavingsCalculatorTabs } from '../features/savings-calculator/components/SavingsCalculatorTabs';
 import { CalculationResultPanel } from '../features/savings-calculator/components/CalculationResultPanel';
 
 export function SavingsCalculatorPage() {
@@ -101,21 +102,13 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab
-        onChange={(v: string) => {
-          const tab = v as 'products' | 'calculation';
-          if (tab === 'products' || tab === 'calculation') {
-            setActiveTab(tab);
-          }
-        }}
-      >
-        <Tab.Item value="products" selected={activeTab === 'products'}>
-          적금 상품
-        </Tab.Item>
-        <Tab.Item value="results" selected={activeTab === 'calculation'}>
-          계산 결과
-        </Tab.Item>
-      </Tab>
+      {(() => {
+        const tabItems = [
+          { id: 'products' as const, label: '적금 상품' },
+          { id: 'calculation' as const, label: '계산 결과' },
+        ];
+        return <SavingsCalculatorTabs items={tabItems} activeTabId={activeTab} onTabChange={setActiveTab} />;
+      })()}
 
       {activeTab === 'products' ? (
         <SavingsProductsPanel

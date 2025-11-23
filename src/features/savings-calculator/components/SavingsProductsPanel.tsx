@@ -56,7 +56,7 @@ export function SavingsProductsPanel(props: SavingsProductsPanelProps) {
       {/* 간단 안내 문구 (나중에 FilterStatusBanner로 교체 가능) */}
       {!filterStatus.isFilterActive ? (
         <>
-          <div style={{ color: '#6b7280' }}>지금은 전체 적금 상품을 보여드리고 있어요.</div>
+          <div style={{ color: '#6b7280', padding: '20px' }}>지금은 전체 적금 상품을 보여드리고 있어요.</div>
           <Spacing size={8} />
         </>
       ) : null}
