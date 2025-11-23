@@ -1,0 +1,1 @@
+export const SAVING_PERIODS = [6, 12, 24] as const
