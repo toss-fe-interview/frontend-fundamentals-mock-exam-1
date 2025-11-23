@@ -1,14 +1,4 @@
-import {
-  Border,
-  colors,
-  ListHeader,
-  ListRow,
-  NavigationBar,
-  SelectBottomSheet,
-  Spacing,
-  Tab,
-  TextField,
-} from 'tosslib';
+import { Border, colors, ListHeader, ListRow, NavigationBar, Spacing } from 'tosslib';
 import { useSavingsProducts } from 'store/server/savings/savings-query';
 import { SavingsCardComponent } from 'components/savings/savings-card-component';
 import { formatAmount } from 'utils/utils';
