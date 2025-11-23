@@ -4,5 +4,5 @@ export const useRecommendSavingsProducts = () => {
   const products = useGetSavingsProductList();
 
   if (products === undefined) return [];
-  return products.sort((a, b) => b.annualRate - a.annualRate).slice(0, 2);
+  return [...products].sort((a, b) => b.annualRate - a.annualRate).slice(0, 2);
 };
