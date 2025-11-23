@@ -13,13 +13,15 @@ import {
 } from 'tosslib';
 import { useSavingsProductsQuery } from 'api/products';
 import { formatKoreanWon, parseKoreanWon } from 'utils/format';
+import { Product } from 'types/product';
 
 export function SavingsCalculatorPage() {
   const { data: products } = useSavingsProductsQuery();
 
-  const [goalAmount, setGoalAmount] = useState('');
-  const [monthlyAmount, setMonthlyAmount] = useState('');
-  const [term, setTerm] = useState(12);
+  const [goalAmount, setGoalAmount] = useState<string>('');
+  const [monthlyAmount, setMonthlyAmount] = useState<string>('');
+  const [term, setTerm] = useState<number>(12);
+  const [selectedProduct, setSelectedProduct] = useState<Product>();
 
   const monthlyAmountNumber = parseKoreanWon(monthlyAmount);
 
@@ -91,8 +93,8 @@ export function SavingsCalculatorPage() {
               bottomProps={{ fontSize: 13, color: colors.grey600 }}
             />
           }
-          right={<Assets.Icon name="icon-check-circle-green" />}
-          onClick={() => {}}
+          right={product.id === selectedProduct?.id && <Assets.Icon name="icon-check-circle-green" />}
+          onClick={() => setSelectedProduct(product)}
         />
       ))}
 
