@@ -6,9 +6,10 @@ import CalculateResult from './components/CalculateResult';
 type ResultListProps = {
   filter: Filter;
   selectedProduct?: SavingsProduct;
+  recommendedProducts: SavingsProduct[];
 };
 
-const ResultList = ({ filter, selectedProduct }: ResultListProps) => {
+const ResultList = ({ filter, selectedProduct, recommendedProducts }: ResultListProps) => {
   return (
     <>
       {/* 계산 결과 */}
@@ -22,7 +23,7 @@ const ResultList = ({ filter, selectedProduct }: ResultListProps) => {
       <Spacing size={12} />
 
       {/* 추천 상품 목록 */}
-      <RecommendProducts />
+      <RecommendProducts selectedProduct={selectedProduct} recommendedProducts={recommendedProducts} />
 
       <Spacing size={40} />
     </>

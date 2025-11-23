@@ -13,6 +13,7 @@ export function SavingsCalculatorPage() {
   });
   const [selectedTab, setSelectedTab] = useState<string | null>('products');
   const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | undefined>(undefined);
+  const [recommendedProducts, setRecommendedProducts] = useState<SavingsProduct[]>([]);
 
   return (
     <>
@@ -40,9 +41,16 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       {selectedTab === 'products' && (
-        <ProductList filter={filter} selectedProduct={selectedProduct} setSelectedProduct={setSelectedProduct} />
+        <ProductList
+          filter={filter}
+          selectedProduct={selectedProduct}
+          setSelectedProduct={setSelectedProduct}
+          setRecommendedProducts={setRecommendedProducts}
+        />
       )}
-      {selectedTab === 'results' && <ResultList filter={filter} selectedProduct={selectedProduct} />}
+      {selectedTab === 'results' && (
+        <ResultList filter={filter} selectedProduct={selectedProduct} recommendedProducts={recommendedProducts} />
+      )}
 
       {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
       {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}

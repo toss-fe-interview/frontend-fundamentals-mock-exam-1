@@ -7,9 +7,10 @@ import { Assets, colors, ListRow } from 'tosslib';
 type ProductListProps = {
   filter: Filter;
   selectedProduct: SavingsProduct | undefined;
-  setSelectedProduct: (product: SavingsProduct) => void;
+  setSelectedProduct: (product: SavingsProduct | undefined) => void;
+  setRecommendedProducts: (products: SavingsProduct[]) => void;
 };
-const ProductList = ({ filter, selectedProduct, setSelectedProduct }: ProductListProps) => {
+const ProductList = ({ filter, selectedProduct, setSelectedProduct, setRecommendedProducts }: ProductListProps) => {
   const data = useGetData<SavingsProduct[]>('/api/savings-products');
   const [filteredData, setFilteredData] = useState<SavingsProduct[]>([]);
 
@@ -19,16 +20,31 @@ const ProductList = ({ filter, selectedProduct, setSelectedProduct }: ProductLis
 
       if (filter.monthlyPayment === 0) {
         setFilteredData(filteredDateData);
+        setRecommendedProducts(filteredDateData);
+
+        const isValidSelectedProduct =
+          selectedProduct && filteredDateData.some(product => product.id === selectedProduct.id);
+
+        if (!isValidSelectedProduct) {
+          setSelectedProduct(undefined);
+        }
         return;
       }
 
-      const filtered = filteredDateData.filter(
+      const filteredData = filteredDateData.filter(
         product =>
           product.minMonthlyAmount <= filter.monthlyPayment && product.maxMonthlyAmount >= filter.monthlyPayment
       );
-      setFilteredData(filtered);
+      setFilteredData(filteredData);
+      setRecommendedProducts(filteredData);
+
+      const isValidSelectedProduct = selectedProduct && filteredData.some(product => product.id === selectedProduct.id);
+
+      if (!isValidSelectedProduct) {
+        setSelectedProduct(undefined);
+      }
     }
-  }, [data, filter]);
+  }, [data, filter, setRecommendedProducts, selectedProduct, setSelectedProduct]);
 
   return (
     <>

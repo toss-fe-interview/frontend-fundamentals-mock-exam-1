@@ -1,36 +1,44 @@
-import { colors, ListRow } from 'tosslib';
+import { SavingsProduct } from 'pages/types';
+import { useEffect, useState } from 'react';
+import { Assets, colors, ListRow } from 'tosslib';
+import formatPrice from 'pages/utils/formatPrice';
+import sortProductsByHighestRate from 'pages/utils/sortProductsByHighestRate';
 
-const RecommendProducts = () => {
+type RecommendProductsProps = {
+  selectedProduct: SavingsProduct | undefined;
+  recommendedProducts: SavingsProduct[];
+};
+
+const RecommendProducts = ({ selectedProduct, recommendedProducts }: RecommendProductsProps) => {
+  const [filteredRecommendedProducts, setFilteredRecommendedProducts] = useState<SavingsProduct[]>([]);
+
+  useEffect(() => {
+    if (recommendedProducts) {
+      const sortedRecommendedProducts = sortProductsByHighestRate(recommendedProducts);
+      setFilteredRecommendedProducts(sortedRecommendedProducts);
+    }
+  }, [recommendedProducts]);
+
   return (
     <>
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 3.2%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`100,000원 ~ 500,000원 | 12개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 2.8%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
+      {filteredRecommendedProducts.map(product => (
+        <ListRow
+          key={product.id}
+          contents={
+            <ListRow.Texts
+              type="3RowTypeA"
+              top={product.name}
+              topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+              middle={`연 이자율: ${product.annualRate}%`}
+              middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+              bottom={`${formatPrice(product.minMonthlyAmount)}원 ~ ${formatPrice(product.maxMonthlyAmount)}원 | ${product.availableTerms}개월`}
+              bottomProps={{ fontSize: 13, color: colors.grey600 }}
+            />
+          }
+          right={selectedProduct?.id === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+          onClick={() => {}}
+        />
+      ))}
     </>
   );
 };
