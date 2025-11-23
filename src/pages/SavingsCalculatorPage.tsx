@@ -30,6 +30,7 @@ export function SavingsCalculatorPage() {
   const [targetAmount, setTargetAmount] = useState(0);
   const [monthlyPayment, setMonthlyPayment] = useState(0);
   const [term, setTerm] = useState(0);
+  const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null);
 
   const handleTargetAmount = (value: string) => {
     const number = Number(value.replace(/,/g, ''));
@@ -52,6 +53,10 @@ export function SavingsCalculatorPage() {
   };
 
   const filteredProducts = filterProducts(data, monthlyPayment, term);
+
+  const selectProduct = (id: string) => {
+    setSelectedProduct(filteredProducts.find(product => product.id === id) ?? null);
+  };
 
   return (
     <>
@@ -86,6 +91,8 @@ export function SavingsCalculatorPage() {
           minMonthlyAmount={minMonthlyAmount}
           maxMonthlyAmount={maxMonthlyAmount}
           availableTerms={availableTerms}
+          isSelected={selectedProduct?.id === id}
+          onClick={() => selectProduct(id)}
         />
       ))}
 
