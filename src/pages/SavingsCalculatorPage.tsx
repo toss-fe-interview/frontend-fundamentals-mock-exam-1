@@ -32,7 +32,13 @@ export function SavingsCalculatorPage() {
   const [monthlyAmount, setMonthlyAmount] = useState<number | null>(null);
   const [term, setTerm] = useState(12);
 
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null);
+
+  const [expectedEarningAmount, setExpectedEarningAmount] = useState<number | null>(null);
+  const [diffBetweenGoalAndExpected, setDiffBetweenGoalAndExpected] = useState<number | null>(null);
+  const [recommendedMonthlyAmount, setRecommendedMonthlyAmount] = useState<number | null>(null);
+
+  const [tab, setTab] = useState<'products' | 'results'>('products');
 
   const getProducts = async () => {
     let products: SavingsProduct[] = [];
@@ -74,6 +80,60 @@ export function SavingsCalculatorPage() {
     syncProducts();
   }, [monthlyAmount, term]);
 
+  /* TODO: `예상 수익 금액`, `목표 금액과의 차이`, `추천 월 납입 금액` 계산 로직 구현
+  - 예상 수익 금액(expectedEarningAmount) 
+    - 공식: `예상 수익 금액 = 월 납입액(monthlyAmount) * 저축 기간(term) * (1 + 연이자율(selectedProduct.annualRate) * 0.5)`
+  - 목표 금액과의 차이(diffBetweenGoalAndExpected)
+    - 공식: `목표 금액과의 차이 = 목표 금액(goalAmount) - 예상 수익 금액`
+  - 추천 월 납입 금액(recommendedMonthlyAmount)
+    - 공식: `추천 월 납입액 = 목표 금액(goalAmount) ÷ (저축 기간(term) * (1 + 연이자율(selectedProduct.annualRate) * 0.5))`
+    - 1,000원 단위로 반올림
+ 
+  만약 사용자가 적금 상품을 선택하지 않았다면 “상품을 선택해주세요”를 출력해주세요. 
+  */
+  useEffect(() => {
+    // 1. expectedEarningAmount 계산
+    // @TODO: null이 아니라 0인 경우 체크
+    if (!selectedProduct || !monthlyAmount) {
+      return;
+    }
+
+    const calculateExpectedEarningAmount = () => {
+      return monthlyAmount * term * (1 + selectedProduct.annualRate * 0.5);
+    };
+
+    setExpectedEarningAmount(calculateExpectedEarningAmount());
+  }, [monthlyAmount, selectedProduct, term]);
+
+  useEffect(() => {
+    // 2. diffBetweenGoalAndExpected 계산
+    // @TODO: null이 아니라 0인 경우 체크
+    if (!selectedProduct || !goalAmount || !expectedEarningAmount) {
+      return;
+    }
+
+    const calculateDiffBetweenGoalAndExpected = () => {
+      return goalAmount - expectedEarningAmount;
+    };
+
+    setDiffBetweenGoalAndExpected(calculateDiffBetweenGoalAndExpected());
+  }, [goalAmount, expectedEarningAmount, selectedProduct]);
+
+  useEffect(() => {
+    // 3. recommendedMonthlyAmount 계산
+    // @TODO: null이 아니라 0인 경우 체크
+    if (!selectedProduct || !goalAmount || !monthlyAmount) {
+      return;
+    }
+
+    const calculateRecommendedMonthlyAmount = () => {
+      // @TODO: 천원 단위로 반올림하는 로직이 출제의도와 맞게 구현되었는지 체크
+      return Math.round(goalAmount / (term * (1 + selectedProduct.annualRate * 0.5)) / 1000) * 1000;
+    };
+
+    setRecommendedMonthlyAmount(calculateRecommendedMonthlyAmount());
+  }, [goalAmount, monthlyAmount, selectedProduct, term]);
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -109,112 +169,117 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={() => {}}>
-        <Tab.Item value="products" selected={true}>
+      <Tab
+        onChange={tab => {
+          console.log(tab);
+          setTab(tab as 'products' | 'results');
+        }}
+      >
+        <Tab.Item value="products" selected={tab === 'products'}>
           적금 상품
         </Tab.Item>
-        <Tab.Item value="results" selected={false}>
+        <Tab.Item value="results" selected={tab === 'results'}>
           계산 결과
         </Tab.Item>
       </Tab>
 
-      {products.map(product => (
-        <ListRow
-          key={product.id}
-          contents={
-            <ListRow.Texts
-              type="3RowTypeA"
-              top={product.name}
-              topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-              middle={`연 이자율: ${product.annualRate}%`}
-              middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-              bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
-              bottomProps={{ fontSize: 13, color: colors.grey600 }}
-            />
-          }
-          right={selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
-          // TODO: 외부 함수로 분리할지 고민
-          onClick={() => setSelectedProductId(product.id)}
-        />
-      ))}
-
-      {/* @TODO: 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
-      {/* <Spacing size={8} />
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="예상 수익 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`1,000,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+      {tab === 'products' &&
+        products.map(product => (
+          <ListRow
+            key={product.id}
+            contents={
+              <ListRow.Texts
+                type="3RowTypeA"
+                top={product.name}
+                topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                middle={`연 이자율: ${product.annualRate}%`}
+                middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
+                bottomProps={{ fontSize: 13, color: colors.grey600 }}
+              />
+            }
+            right={selectedProduct?.id === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+            // TODO: 외부 함수로 분리할지 고민
+            onClick={() => setSelectedProduct(product)}
           />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="목표 금액과의 차이"
-            topProps={{ color: colors.grey600 }}
-            bottom={`-500,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="추천 월 납입 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`100,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
+        ))}
 
-      <Spacing size={8} />
-      <Border height={16} />
-      <Spacing size={8} />
+      {tab === 'results' && (
+        <>
+          <Spacing size={8} />
 
-      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-      <Spacing size={12} />
+          {!selectedProduct && <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />}
+          {selectedProduct && (
+            <>
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="예상 수익 금액"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={`${expectedEarningAmount?.toLocaleString()}원`}
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
+              />
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="목표 금액과의 차이"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={`${diffBetweenGoalAndExpected?.toLocaleString()}원`}
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
+              />
+              <ListRow
+                contents={
+                  <ListRow.Texts
+                    type="2RowTypeA"
+                    top="추천 월 납입 금액"
+                    topProps={{ color: colors.grey600 }}
+                    bottom={`${recommendedMonthlyAmount?.toLocaleString()}원`}
+                    bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
+                  />
+                }
+              />
+            </>
+          )}
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 3.2%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`100,000원 ~ 500,000원 | 12개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 2.8%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
+          <Spacing size={8} />
+          <Border height={16} />
+          <Spacing size={8} />
 
-      <Spacing size={40} /> */}
+          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
+          <Spacing size={12} />
 
-      {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
-      {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
+          {products
+            .sort((a, b) => b.annualRate - a.annualRate)
+            .slice(0, 2)
+            .map(product => (
+              <ListRow
+                key={product.id}
+                contents={
+                  <ListRow.Texts
+                    type="3RowTypeA"
+                    top={product.name}
+                    topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+                    middle={`연 이자율: ${product.annualRate}%`}
+                    middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+                    bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
+                    bottomProps={{ fontSize: 13, color: colors.grey600 }}
+                  />
+                }
+                right={selectedProduct?.id === product.id ? <Assets.Icon name="icon-check-circle-green" /> : undefined}
+                // TODO: 외부 함수로 분리할지 고민
+                onClick={() => setSelectedProduct(product)}
+              />
+            ))}
+
+          <Spacing size={40} />
+        </>
+      )}
     </>
   );
 }
