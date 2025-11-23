@@ -24,6 +24,13 @@ const toNumberOrNull = (raw: unknown): number | null => {
 export function SavingsInputSection(props: SavingsInputSectionProps) {
   const { value, onChange, errors } = props;
 
+  const formatNumberWithComma = (n: number | null): string => {
+    if (typeof n !== 'number' || !Number.isFinite(n)) {
+      return '';
+    }
+    return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(n);
+  };
+
   const handleChangeTargetAmount = (raw: unknown) => {
     const nextValue: UserInput = {
       ...value,
@@ -54,7 +61,7 @@ export function SavingsInputSection(props: SavingsInputSectionProps) {
         label="목표 금액"
         placeholder="목표 금액을 입력하세요"
         suffix="원"
-        value={String(value.targetAmount ?? '')}
+        value={formatNumberWithComma(value.targetAmount)}
         onChange={handleChangeTargetAmount}
       />
       {errors?.targetAmount ? (
@@ -67,7 +74,7 @@ export function SavingsInputSection(props: SavingsInputSectionProps) {
         label="월 납입액"
         placeholder="희망 월 납입액을 입력하세요"
         suffix="원"
-        value={String(value.monthlyAmount ?? '')}
+        value={formatNumberWithComma(value.monthlyAmount)}
         onChange={handleChangeMonthlyAmount}
       />
       {errors?.monthlyAmount ? (
