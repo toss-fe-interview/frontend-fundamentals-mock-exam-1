@@ -25,6 +25,7 @@ interface SavingsProduct {
 
 export function SavingsCalculatorPage() {
   const [products, setProducts] = useState<SavingsProduct[]>([]);
+  // @TODO: 로딩 로직 구현
   const [isLoading, setIsLoading] = useState(true);
 
   // 아래 3개 값은 서로 연관성이 높으므로, 별도 state가 아닌 단일 객체 state로 관리할지 생각해보기
@@ -61,6 +62,7 @@ export function SavingsCalculatorPage() {
   useEffect(() => {
     const getFilteredProducts = (products: SavingsProduct[]) => {
       return products.filter(product => {
+        // @TODO: 필터링 로직 가독성 좋게 변경해보기
         return (
           product.availableTerms === term &&
           (monthlyAmount === null
@@ -80,17 +82,6 @@ export function SavingsCalculatorPage() {
     syncProducts();
   }, [monthlyAmount, term]);
 
-  /* TODO: `예상 수익 금액`, `목표 금액과의 차이`, `추천 월 납입 금액` 계산 로직 구현
-  - 예상 수익 금액(expectedEarningAmount) 
-    - 공식: `예상 수익 금액 = 월 납입액(monthlyAmount) * 저축 기간(term) * (1 + 연이자율(selectedProduct.annualRate) * 0.5)`
-  - 목표 금액과의 차이(diffBetweenGoalAndExpected)
-    - 공식: `목표 금액과의 차이 = 목표 금액(goalAmount) - 예상 수익 금액`
-  - 추천 월 납입 금액(recommendedMonthlyAmount)
-    - 공식: `추천 월 납입액 = 목표 금액(goalAmount) ÷ (저축 기간(term) * (1 + 연이자율(selectedProduct.annualRate) * 0.5))`
-    - 1,000원 단위로 반올림
- 
-  만약 사용자가 적금 상품을 선택하지 않았다면 “상품을 선택해주세요”를 출력해주세요. 
-  */
   useEffect(() => {
     // 1. expectedEarningAmount 계산
     // @TODO: null이 아니라 0인 경우 체크
@@ -182,6 +173,9 @@ export function SavingsCalculatorPage() {
           계산 결과
         </Tab.Item>
       </Tab>
+
+      {/* @TODO: `적금 상품` 리스트와 `계산 결과` 리스트를 SavingsCalculatorResultList 컴포넌트 외부에 별도로 정의할 지 고민해보기  */}
+      {/* 조합패턴 고민해보기: (https://frontend-fundamentals.com/code-quality/code/examples/item-edit-modal.html)   */}
 
       {tab === 'products' &&
         products.map(product => (
