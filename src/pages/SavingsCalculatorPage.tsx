@@ -1,4 +1,4 @@
-import { Assets, Border, colors, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab, TextField } from 'tosslib';
+import { Assets, Border, colors, ListRow, NavigationBar, Spacing, Tab } from 'tosslib';
 import { useEffect, useMemo, useState } from 'react';
 import type { CalculationResult, FilterStatus, SavingsProduct, UserInput } from '../features/savings-calculator/types';
 import { useSavingsProducts } from '../features/savings-calculator/hooks/useSavingsProducts';
@@ -6,25 +6,23 @@ import { getFilterStatus } from '../features/savings-calculator/domain/getFilter
 import { filterProducts } from '../features/savings-calculator/domain/filterProducts';
 import { getRecommendedProducts } from '../features/savings-calculator/domain/getRecommendedProducts';
 import { calculateResult } from '../features/savings-calculator/domain/calculateResult';
+import { SavingsInputSection } from '../features/savings-calculator/components/SavingsInputSection';
 
 export function SavingsCalculatorPage() {
-  const { products, isLoading, error } = useSavingsProducts();
+  const { products } = useSavingsProducts();
 
-  const [userInput] = useState<UserInput>({
+  const [userInput, setUserInput] = useState<UserInput>({
     targetAmount: null,
     monthlyAmount: null,
-    termMonths: null,
+    termMonths: 12,
   });
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'products' | 'calculation'>('products');
-  const [showSelectionClearedNotice, setShowSelectionClearedNotice] = useState<boolean>(false);
+  const [, setShowSelectionClearedNotice] = useState<boolean>(false);
 
-  const filterStatus: FilterStatus = useMemo(() => getFilterStatus(userInput), [userInput]);
   const filteredProducts: SavingsProduct[] = useMemo(() => filterProducts(products, userInput), [products, userInput]);
-  const recommendedProducts: SavingsProduct[] = useMemo(
-    () => getRecommendedProducts(filteredProducts),
-    [filteredProducts]
-  );
+  useMemo<FilterStatus>(() => getFilterStatus(userInput), [userInput]);
+  useMemo<SavingsProduct[]>(() => getRecommendedProducts(filteredProducts), [filteredProducts]);
 
   const selectedProduct: SavingsProduct | null = useMemo(() => {
     if (!selectedProductId) {
@@ -38,7 +36,7 @@ export function SavingsCalculatorPage() {
     return inAll ?? null;
   }, [filteredProducts, products, selectedProductId]);
 
-  const calculationResult: CalculationResult | null = useMemo(() => {
+  useMemo<CalculationResult | null>(() => {
     const isCalculationTab = activeTab === 'calculation';
     const hasValidMonthly = typeof userInput.monthlyAmount === 'number' && (userInput.monthlyAmount as number) > 0;
     const hasValidTerm = typeof userInput.termMonths === 'number' && (userInput.termMonths as number) > 0;
@@ -59,21 +57,31 @@ export function SavingsCalculatorPage() {
     }
   }, [filteredProducts, selectedProductId]);
 
+  const errors = useMemo(() => {
+    const e: { targetAmount?: string; monthlyAmount?: string; termMonths?: string } = {};
+    if (typeof userInput.targetAmount === 'number' && userInput.targetAmount <= 0) {
+      e.targetAmount = '1원 이상 입력해 주세요.';
+    }
+    if (typeof userInput.monthlyAmount === 'number' && userInput.monthlyAmount <= 0) {
+      e.monthlyAmount = '1원 이상 입력해 주세요.';
+    }
+    if (typeof userInput.termMonths === 'number' && userInput.termMonths <= 0) {
+      e.termMonths = '1개월 이상 입력해 주세요.';
+    }
+    return e;
+  }, [userInput]);
+
+  const handleChangeUserInput = (next: UserInput) => {
+    setUserInput(next);
+  };
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
-      </SelectBottomSheet>
+      <SavingsInputSection value={userInput} onChange={handleChangeUserInput} errors={errors} />
 
       <Spacing size={24} />
       <Border height={16} />
