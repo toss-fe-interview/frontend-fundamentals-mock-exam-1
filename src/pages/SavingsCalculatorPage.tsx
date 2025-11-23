@@ -14,7 +14,7 @@ import { SavingsCardComponent } from 'components/savings/savings-card-component'
 import { formatAmount } from 'utils/utils';
 import { SwitchComponent, TabsComponent } from 'components/shared';
 import { useTabsHooks } from 'hooks/shared/use-tabs-hooks';
-
+import { SavingsForm } from 'components/savings/savings-form';
 const tabs = [
   { label: '적금 상품', value: 'products' },
   { label: '계산 결과', value: 'results' },
@@ -28,24 +28,13 @@ export function SavingsCalculatorPage() {
     <>
       <NavigationBar title="적금 계산기" />
 
-      <Spacing size={16} />
-
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
-      </SelectBottomSheet>
+      <SavingsForm />
 
       <Spacing size={24} />
       <Border height={16} />
       <Spacing size={8} />
 
       <TabsComponent tabs={tabs} selectedTab={selectedTab} handleTabChange={handleTabChange} />
-
       <SwitchComponent
         switchKey={selectedTab}
         object={{
