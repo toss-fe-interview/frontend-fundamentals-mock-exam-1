@@ -1,20 +1,22 @@
-import { Border, colors, ListHeader, ListRow, Spacing } from 'tosslib';
+import { useSavingsProducts } from 'services';
+import { colors, ListRow } from 'tosslib';
 
 interface Props {
-  estimatedEarningsAmount: number;
-  differenceFromTargetAmount: number;
-  recommendedMonthlyPayment: number;
+  annualRate: number;
+  monthlyPayment: number;
+  term: number;
+  targetAmount: number;
 }
 
-const CalculationResult = ({
-  estimatedEarningsAmount,
-  differenceFromTargetAmount,
-  recommendedMonthlyPayment,
-}: Props) => {
+const CalculationResult = ({ annualRate, monthlyPayment, term, targetAmount }: Props) => {
+  const { calculateEarningsAmount, calculateDifferenceFromTargetAmount, calculateRecommendedMonthlyPayment } =
+    useSavingsProducts();
+  const estimatedEarningsAmount = calculateEarningsAmount(annualRate, monthlyPayment, term);
+  const differenceFromTargetAmount = calculateDifferenceFromTargetAmount(targetAmount, estimatedEarningsAmount);
+  const recommendedMonthlyPayment = calculateRecommendedMonthlyPayment(targetAmount, term, annualRate);
+
   return (
     <>
-      <Spacing size={8} />
-
       <ListRow
         contents={
           <ListRow.Texts

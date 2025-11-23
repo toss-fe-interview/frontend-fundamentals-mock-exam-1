@@ -7,13 +7,12 @@ interface Props {
 }
 
 const RecomendSavingsProducts = ({ products, selectedProductId }: Props) => {
-  const filteredProducts = [products[0], products[1]];
   return (
     <>
       <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
       <Spacing size={12} />
 
-      {filteredProducts.map(product => (
+      {products.map(product => (
         <ListRow
           key={product.id}
           contents={
