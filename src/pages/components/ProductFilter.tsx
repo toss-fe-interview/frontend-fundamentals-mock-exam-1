@@ -1,13 +1,10 @@
+import { Filter } from 'pages/types';
 import isNumber from 'pages/utils/isNumber';
 import { SelectBottomSheet, Spacing, TextField } from 'tosslib';
 
 type ProductFilterProps = {
-  filter: {
-    targetAmount: number;
-    monthlyPayment: number;
-    term: number;
-  };
-  setFilter: (filter: { targetAmount: number; monthlyPayment: number; term: number }) => void;
+  filter: Filter;
+  setFilter: (filter: Filter) => void;
 };
 const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
   return (

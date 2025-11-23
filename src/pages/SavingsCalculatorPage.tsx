@@ -3,13 +3,10 @@ import { Border, NavigationBar, Spacing, Tab } from 'tosslib';
 import ProductList from './components/ProductList';
 import ResultList from './components/ResultList';
 import ProductFilter from './components/ProductFilter';
+import { Filter } from './types';
 
 export function SavingsCalculatorPage() {
-  const [filter, setFilter] = useState<{
-    targetAmount: number;
-    monthlyPayment: number;
-    term: number;
-  }>({
+  const [filter, setFilter] = useState<Filter>({
     targetAmount: 0,
     monthlyPayment: 0,
     term: 12,
@@ -43,7 +40,11 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       {selectedTab === 'products' && (
-        <ProductList selectedProductId={selectedProductId} setSelectedProductId={setSelectedProductId} />
+        <ProductList
+          filter={filter}
+          selectedProductId={selectedProductId}
+          setSelectedProductId={setSelectedProductId}
+        />
       )}
       {selectedTab === 'results' && <ResultList />}
 

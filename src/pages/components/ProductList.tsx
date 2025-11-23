@@ -1,15 +1,34 @@
 import useGetData from 'pages/hooks/useGetData';
-import { SavingsProduct } from 'pages/types';
+import { Filter, SavingsProduct } from 'pages/types';
 import formatPrice from 'pages/utils/formatPrice';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Assets, colors, ListRow } from 'tosslib';
 
 type ProductListProps = {
+  filter: Filter;
   selectedProductId: string | undefined;
   setSelectedProductId: (productId: string) => void;
 };
-const ProductList = ({ selectedProductId, setSelectedProductId }: ProductListProps) => {
+const ProductList = ({ filter, selectedProductId, setSelectedProductId }: ProductListProps) => {
   const data = useGetData<SavingsProduct[]>('/api/savings-products');
+  const [filteredData, setFilteredData] = useState<SavingsProduct[]>([]);
+
+  useEffect(() => {
+    if (data && filter) {
+      if (!filter.monthlyPayment) {
+        setFilteredData(data);
+        return;
+      }
+
+      const filtered = data.filter(
+        product =>
+          product.minMonthlyAmount <= filter.monthlyPayment &&
+          product.maxMonthlyAmount >= filter.monthlyPayment &&
+          product.availableTerms <= filter.term
+      );
+      setFilteredData(filtered);
+    }
+  }, [data, filter]);
 
   useEffect(() => {
     if (data && !selectedProductId) {
@@ -19,7 +38,7 @@ const ProductList = ({ selectedProductId, setSelectedProductId }: ProductListPro
 
   return (
     <>
-      {data?.map(product => (
+      {filteredData?.map(product => (
         <ListRow
           key={product.id}
           contents={

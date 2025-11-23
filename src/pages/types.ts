@@ -16,4 +16,10 @@ type Result = {
   period: number;
 };
 
-export type { SavingsProduct, Result };
+type Filter = {
+  targetAmount: number;
+  monthlyPayment: number;
+  term: number;
+};
+
+export type { SavingsProduct, Result, Filter };
