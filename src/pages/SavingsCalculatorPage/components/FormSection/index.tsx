@@ -1,13 +1,25 @@
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, ControllerRenderProps, useFormContext } from 'react-hook-form';
 import { SelectBottomSheet, Spacing, TextField } from 'tosslib';
 import { FormValues } from 'pages/SavingsCalculatorPage/types/Form';
 
 export function FormSection() {
   const { control } = useFormContext<FormValues>();
-  /** TODO:
-   * onChange 핸들러 점검
-   * 숫자만 입력 가능하도록
-   */
+
+  const handleTargetAmountChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: ControllerRenderProps<FormValues, 'targetAmount'>
+  ) => {
+    const raw = e.currentTarget.value.replace(/[^0-9]/g, '');
+    field.onChange(raw === '' ? undefined : Number(raw));
+  };
+
+  const handleMonthlyAmountChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: ControllerRenderProps<FormValues, 'monthlyAmount'>
+  ) => {
+    const raw = e.currentTarget.value.replace(/[^0-9]/g, '');
+    field.onChange(raw === '' ? undefined : Number(raw));
+  };
 
   return (
     <>
@@ -22,10 +34,7 @@ export function FormSection() {
             placeholder="목표 금액을 입력하세요"
             suffix="원"
             value={field.value?.toLocaleString()}
-            onChange={e => {
-              const raw = e.currentTarget.value.replace(/,/g, '');
-              field.onChange(raw === '' ? undefined : Number(raw));
-            }}
+            onChange={e => handleTargetAmountChange(e, field)}
           />
         )}
       />
@@ -41,10 +50,7 @@ export function FormSection() {
             placeholder="희망 월 납입액을 입력하세요"
             suffix="원"
             value={field.value?.toLocaleString()}
-            onChange={e => {
-              const raw = e.currentTarget.value.replace(/,/g, '');
-              field.onChange(raw === '' ? undefined : Number(raw));
-            }}
+            onChange={e => handleMonthlyAmountChange(e, field)}
           />
         )}
       />
