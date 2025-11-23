@@ -1,8 +1,9 @@
-import { Assets, Border, colors, ListHeader, ListRow, Spacing } from 'tosslib';
+import { Border, ListHeader, Spacing } from 'tosslib';
 import { useGetSavingsProducts } from 'pages/SavingsCalculatorPage/apis/useGetSavingsProducts';
 import { FormValues } from 'pages/SavingsCalculatorPage/types/Form';
 import { useFormContext } from 'react-hook-form';
 import { filterProducts } from 'pages/SavingsCalculatorPage/models/filterSavingsProducts';
+import { ProductRow } from '../ProductRow';
 
 export function RecommendedProductsArea(props: {
   selectedProductId: string | null;
@@ -36,20 +37,10 @@ export function RecommendedProductsArea(props: {
 
           {recommendedProducts.map(product => {
             return (
-              <ListRow
+              <ProductRow
                 key={product.id}
-                contents={
-                  <ListRow.Texts
-                    type="3RowTypeA"
-                    top={product.name}
-                    topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                    middle={`연 이자율: ${product.annualRate}%`}
-                    middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                    bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
-                    bottomProps={{ fontSize: 13, color: colors.grey600 }}
-                  />
-                }
-                right={props.selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : null}
+                product={product}
+                checked={props.selectedProductId === product.id}
                 onClick={() => handleProductClick(product.id)}
               />
             );
