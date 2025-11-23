@@ -15,36 +15,34 @@ const ProductList = ({ filter, selectedProduct, setSelectedProduct, setRecommend
   const [filteredData, setFilteredData] = useState<SavingsProduct[]>([]);
 
   useEffect(() => {
-    if (data && filter) {
-      const filteredDateData = data.filter(d => d.availableTerms === filter.term);
-
-      if (filter.monthlyPayment === 0) {
-        setFilteredData(filteredDateData);
-        setRecommendedProducts(filteredDateData);
-
-        const isValidSelectedProduct =
-          selectedProduct && filteredDateData.some(product => product.id === selectedProduct.id);
-
-        if (!isValidSelectedProduct) {
-          setSelectedProduct(undefined);
-        }
-        return;
-      }
-
-      const filteredData = filteredDateData.filter(
-        product =>
-          product.minMonthlyAmount <= filter.monthlyPayment && product.maxMonthlyAmount >= filter.monthlyPayment
-      );
-      setFilteredData(filteredData);
-      setRecommendedProducts(filteredData);
-
-      const isValidSelectedProduct = selectedProduct && filteredData.some(product => product.id === selectedProduct.id);
-
-      if (!isValidSelectedProduct) {
-        setSelectedProduct(undefined);
-      }
+    if (!data || !filter) {
+      return;
     }
-  }, [data, filter, setRecommendedProducts, selectedProduct, setSelectedProduct]);
+
+    const filteredByTerm = data.filter(product => product.availableTerms === filter.term);
+
+    const filteredByPayment =
+      filter.monthlyPayment === 0
+        ? filteredByTerm
+        : filteredByTerm.filter(
+            product =>
+              product.minMonthlyAmount <= filter.monthlyPayment && product.maxMonthlyAmount >= filter.monthlyPayment
+          );
+
+    setFilteredData(filteredByPayment);
+    setRecommendedProducts(filteredByPayment);
+
+    const isValidSelectedProduct =
+      selectedProduct && filteredByPayment.some(product => product.id === selectedProduct.id);
+
+    if (!isValidSelectedProduct) {
+      setSelectedProduct(undefined);
+    }
+  }, [data, filter, selectedProduct, setRecommendedProducts, setSelectedProduct]);
+
+  if (!filteredData.length) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="해당 조건에 맞는 상품이 없습니다." />} />;
+  }
 
   return (
     <>

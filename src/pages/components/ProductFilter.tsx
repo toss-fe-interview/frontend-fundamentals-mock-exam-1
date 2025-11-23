@@ -32,7 +32,6 @@ const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
       <Spacing size={8} />
       <div
         style={{
-          width: '100%',
           display: 'flex',
           alignItems: 'center',
           padding: '0px 20px',
@@ -76,7 +75,6 @@ const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
       <Spacing size={8} />
       <div
         style={{
-          width: '100%',
           display: 'flex',
           alignItems: 'center',
           padding: '0px 20px',
