@@ -23,9 +23,8 @@ export function SavingsResultView({
     return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />;
   }
 
-  // 계산 결과가 없는 경우
   if (!result) {
-    return null;
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="월 납입액을 입력해주세요." />} />;
   }
 
   return (
