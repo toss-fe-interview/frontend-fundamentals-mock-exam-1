@@ -5,10 +5,13 @@ import { useMemo } from 'react';
 
 export const useCalculateSavingsResult = () => {
   const selectedSavingsProduct = useAtomValue(selectedSavingsProductAtom);
-  const { goalAmount, monthlyAmount, availableTerms } = useAtomValue(savingsInputAtom);
+  const { goalAmount: _goalAmount, monthlyAmount: _monthlyAmount, availableTerms } = useAtomValue(savingsInputAtom);
 
   const result = useMemo(() => {
-    if (selectedSavingsProduct === null || goalAmount === null || monthlyAmount === null) return null;
+    if (selectedSavingsProduct === null) return null;
+
+    const goalAmount = _goalAmount ?? 0;
+    const monthlyAmount = _monthlyAmount ?? 0;
 
     /** 예상 수익 금액 */
     const expectedReturnAmount = monthlyAmount * availableTerms * (1 + selectedSavingsProduct.annualRate * 0.5);
@@ -25,7 +28,7 @@ export const useCalculateSavingsResult = () => {
       goalGap,
       recommendMonthlyAmount,
     };
-  }, [selectedSavingsProduct, goalAmount, monthlyAmount, availableTerms]);
+  }, [selectedSavingsProduct, _goalAmount, _monthlyAmount, availableTerms]);
 
   return result;
 };
