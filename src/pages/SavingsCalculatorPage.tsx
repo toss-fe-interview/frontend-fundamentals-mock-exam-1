@@ -1,21 +1,14 @@
-import {
-  Border,
-  colors,
-  ListHeader,
-  ListRow,
-  NavigationBar,
-  SelectBottomSheet,
-  Spacing,
-  Tab,
-  TextField,
-} from 'tosslib';
+import { useState } from 'react';
+import { Border, colors, ListHeader, ListRow, NavigationBar, Spacing, Tab } from 'tosslib';
 import { SavingsForm } from '../features/savings/components/SavingsForm';
+import { SavingsProductsSection } from '../features/savings/components/SavingsProductsSection';
 import { useSavingsForm } from '../features/savings/hooks/useSavingsForm';
-import { SavingsProductsSection } from 'features/savings/components/SavingsProductsSection';
+import type { SavingsProduct } from '../features/savings/types'; // ✅ 추가
 
 export function SavingsCalculatorPage() {
   const { goalAmount, monthlyAmount, termMonths, monthlyAmountNumber, setGoalAmount, setMonthlyAmount, setTermMonths } =
     useSavingsForm();
+  const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | null>(null); // ✅ 추가
 
   return (
     <>
@@ -43,7 +36,12 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       {/* 상품 목록 영역 */}
-      <SavingsProductsSection monthlyAmount={monthlyAmountNumber} termMonths={termMonths} />
+      <SavingsProductsSection
+        monthlyAmount={monthlyAmountNumber}
+        termMonths={termMonths}
+        selectedProductId={selectedProduct?.id ?? null}
+        onSelectProduct={setSelectedProduct}
+      />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
