@@ -33,7 +33,7 @@ export const calculateResult = (userInput: UserInput, product: SavingsProduct): 
   const diffFromTarget = Math.round((targetAmount as number) - finalAmount);
 
   const recommendedRaw = (targetAmount as number) / ((termMonths as number) * rateFactor);
-  const recommendedMonthlyAmount = Math.round(recommendedRaw / 1000) * 1000;
+  const recommendedMonthlyAmount = Math.ceil(recommendedRaw / 1000) * 1000;
 
   const result: CalculationResult = {
     finalAmount,

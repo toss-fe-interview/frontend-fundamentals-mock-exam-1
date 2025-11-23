@@ -25,7 +25,7 @@ export const getFilterStatus = (userInput: UserInput): FilterStatus => {
     (isTermProvided && (!isTermFinite || (termMonths as number) <= 0));
 
   const isFilterActive = isMonthlyPositive && isTermPositive;
-  const isPartialFilter = !isFilterActive && (isMonthlyPositive || isTermPositive);
+  const isPartialFilter = !isInvalid && !isFilterActive && (isMonthlyPositive || isTermPositive);
 
   return {
     isFilterActive,
