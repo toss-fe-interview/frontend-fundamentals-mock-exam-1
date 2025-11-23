@@ -1,153 +1,88 @@
-import {
-  Assets,
-  Border,
-  colors,
-  ListHeader,
-  ListRow,
-  NavigationBar,
-  SelectBottomSheet,
-  Spacing,
-  Tab,
-  TextField,
-} from 'tosslib';
+import { useState } from 'react';
+import { NavigationBar, Spacing } from 'tosslib';
+import { useSavingsForm, useSavingsTab, useSavingsTabData } from '@/hooks';
+import { SavingsInputForm, SavingsTabNavigation, ProductListTab, CalculationResultTab } from '@/components';
+import { SavingsProductsDataFetcher } from '@/components/savings/SavingsProductsDataFetcher';
 
+/**
+ * 적금 계산기 메인 페이지
+ * 탭 영역만 Suspense/ErrorBoundary로 감싸져 있어
+ * 상품 목록/계산 결과 로딩/에러 시에도 입력 폼과 탭은 정상 표시됩니다.
+ */
 export function SavingsCalculatorPage() {
+  // 입력 폼 상태
+  const {
+    targetAmount,
+    monthlyAmount,
+    savingsPeriod,
+    setSavingsPeriod,
+    handleTargetAmountChange,
+    handleMonthlyAmountChange,
+  } = useSavingsForm();
+
+  // 탭 상태
+  const { currentTab, setCurrentTab } = useSavingsTab();
+
+  // 선택된 상품 ID (양쪽 탭에서 공유)
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+
+  const handleProductSelect = (productId: string) => {
+    setSelectedProductId(prev => (prev === productId ? null : productId));
+  };
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
-      <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
-      </SelectBottomSheet>
-
-      <Spacing size={24} />
-      <Border height={16} />
-      <Spacing size={8} />
-
-      <Tab onChange={() => {}}>
-        <Tab.Item value="products" selected={true}>
-          적금 상품
-        </Tab.Item>
-        <Tab.Item value="results" selected={false}>
-          계산 결과
-        </Tab.Item>
-      </Tab>
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 3.2%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'100,000원 ~ 500,000원 | 12개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        right={<Assets.Icon name="icon-check-circle-green" />}
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 2.8%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'50,000원 ~ 1,000,000원 | 24개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
+      {/* 입력 폼 */}
+      <SavingsInputForm
+        targetAmount={targetAmount}
+        monthlyAmount={monthlyAmount}
+        savingsPeriod={savingsPeriod}
+        onTargetAmountChange={handleTargetAmountChange}
+        onMonthlyAmountChange={handleMonthlyAmountChange}
+        onSavingsPeriodChange={setSavingsPeriod}
       />
 
-      {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
-      {/* <Spacing size={8} />
+      {/* 탭 네비게이션 */}
+      <SavingsTabNavigation currentTab={currentTab} onTabChange={setCurrentTab} />
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="예상 수익 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`1,000,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="목표 금액과의 차이"
-            topProps={{ color: colors.grey600 }}
-            bottom={`-500,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="2RowTypeA"
-            top="추천 월 납입 금액"
-            topProps={{ color: colors.grey600 }}
-            bottom={`100,000원`}
-            bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-          />
-        }
-      />
+      {/* 탭 영역 - Suspense/ErrorBoundary로 래핑됨 */}
+      <SavingsProductsDataFetcher>
+        {(products) => {
+          const tabData = useSavingsTabData({
+            products,
+            targetAmount,
+            monthlyAmount,
+            savingsPeriod,
+            selectedProductId,
+          });
 
-      <Spacing size={8} />
-      <Border height={16} />
-      <Spacing size={8} />
+          return (
+            <>
+              {currentTab === 'products' && (
+                <ProductListTab
+                  products={tabData.productsTab.products}
+                  selectedProductId={selectedProductId}
+                  onProductSelect={handleProductSelect}
+                />
+              )}
 
-      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-      <Spacing size={12} />
-
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 3.2%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`100,000원 ~ 500,000원 | 12개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={`연 이자율: 2.8%`}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
-
-      <Spacing size={40} /> */}
-
-      {/* 아래는 사용자가 적금 상품을 선택하지 않고 계산 결과 탭을 선택했을 때 출력해주세요. */}
-      {/* <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} /> */}
+              {currentTab === 'results' && (
+                <CalculationResultTab
+                  selectedProduct={tabData.resultsTab.selectedProduct}
+                  calculationResult={tabData.resultsTab.calculationResult}
+                  topProducts={tabData.resultsTab.topProducts}
+                  selectedProductId={selectedProductId}
+                  onProductSelect={handleProductSelect}
+                />
+              )}
+            </>
+          );
+        }}
+      </SavingsProductsDataFetcher>
     </>
   );
 }
