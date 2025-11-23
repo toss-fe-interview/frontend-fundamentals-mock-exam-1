@@ -1,5 +1,3 @@
-import { EMPTY_STRING } from 'constants/string';
-
 /**
  * NOTE: 숫자에 구분자를 추가합니다.
  * @param value - 포맷팅할 숫자 또는 숫자 문자열
@@ -12,7 +10,7 @@ export function formatNumber(value: number | string, separator = ',', groupSize 
   const num = Number(numStr);
 
   if (isNaN(num)) {
-    return EMPTY_STRING;
+    return '';
   }
 
   // NOTE: 정수 부분과 소수 부분 분리
@@ -53,8 +51,8 @@ export function formatInputNumber(value: string, separator = ',', groupSize = 3)
   // NOTE: 숫자가 아닌 문자 제거
   const numStr = value.replace(/[^\d]/g, '');
 
-  if (numStr === EMPTY_STRING) {
-    return EMPTY_STRING;
+  if (numStr === '') {
+    return '';
   }
 
   return formatNumber(numStr, separator, groupSize);
