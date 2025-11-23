@@ -37,5 +37,6 @@ export function useSavingsHooks() {
     clickProduct,
     isFilterAvailable,
     filterCondition,
+    form,
   };
 }

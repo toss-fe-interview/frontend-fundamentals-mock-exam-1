@@ -1,4 +1,4 @@
-import { Border, colors, ListHeader, ListRow, NavigationBar, Spacing } from 'tosslib';
+import { Border, colors, ListHeader, NavigationBar, Spacing } from 'tosslib';
 import { useSavingsProducts } from 'store/server/savings/savings-query';
 import { SavingsCardComponent } from 'components/savings/savings-card-component';
 import { formatAmount } from 'utils/utils';
@@ -8,27 +8,25 @@ import { SavingsForm } from 'components/savings/savings-form';
 import { LoadingSpinner } from 'components/shared/loading-spinner';
 import { useMemo } from 'react';
 import { useSavingsHooks } from 'business/hooks/savings/use-savings-hooks';
+import {
+  calculateDifference,
+  calculateExpectedProfit,
+  calculateRecommendedMonthlyAmount,
+} from 'business/service/savings/savings-service';
 
 export function SavingsCalculatorPage() {
   const { data: savingsProducts, isLoading } = useSavingsProducts();
   const { selectedTab, handleTabChange } = useTabsHooks<'products' | 'results'>('products');
-  const { tabs, isFilterAvailable, filterCondition, clickProduct, isSelectedProduct } = useSavingsHooks();
+  const { tabs, isFilterAvailable, filterCondition, clickProduct, isSelectedProduct, form } = useSavingsHooks();
 
   const filterdSavingsProducts = useMemo(() => {
-    return isFilterAvailable ? savingsProducts?.filter(filterCondition) : savingsProducts;
-  }, [savingsProducts, filterCondition]);
+    return isFilterAvailable ? savingsProducts?.filter(filterCondition) : [];
+  }, [savingsProducts, filterCondition, isFilterAvailable]);
 
-  //   적금 상품 목록에서 사용자가 선택한 적금 상품에 대해 아래 공식에 맞게 금액을 계산해주세요.
+  const filterdRecommendedSavingsProducts = useMemo(() => {
+    return [...(filterdSavingsProducts || [])].sort((a, b) => b.annualRate - a.annualRate);
+  }, [filterdSavingsProducts]);
 
-  // - 예상 수익 금액
-  //     - 공식: `최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)`
-  // - 목표 금액과의 차이
-  //     - 공식: `목표 금액과의 차이 = 목표 금액 - 예상 수익 금액`
-  // - 추천 월 납입 금액
-  //     - 공식: `월 납입액 = 목표 금액 ÷ (저축 기간 * (1 + 연이자율 * 0.5))`
-  //     - 1,000원 단위로 반올림
-
-  // 만약 사용자가 적금 상품을 선택하지 않았다면 “상품을 선택해주세요”를 출력해주세요.
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -71,42 +69,39 @@ export function SavingsCalculatorPage() {
                   ))}
                 </>
               ),
-              results: (
+              results: isSelectedProduct ? (
                 <>
                   <Spacing size={8} />
 
-                  <ListRow
-                    contents={
-                      <ListRow.Texts
-                        type="2RowTypeA"
-                        top="예상 수익 금액"
-                        topProps={{ color: colors.grey600 }}
-                        bottom={`1,000,000원`}
-                        bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-                      />
-                    }
+                  <SavingsCardComponent
+                    listRowTextsProps={{
+                      type: '2RowTypeA',
+                      top: '예상 수익 금액',
+                      topProps: { color: colors.grey600 },
+                      bottom: `${formatAmount(calculateExpectedProfit(isSelectedProduct, form))}원`,
+                      bottomProps: { fontWeight: 'bold', color: colors.blue600 },
+                    }}
+                    onClick={() => {}}
                   />
-                  <ListRow
-                    contents={
-                      <ListRow.Texts
-                        type="2RowTypeA"
-                        top="목표 금액과의 차이"
-                        topProps={{ color: colors.grey600 }}
-                        bottom={`-500,000원`}
-                        bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-                      />
-                    }
+                  <SavingsCardComponent
+                    listRowTextsProps={{
+                      type: '2RowTypeA',
+                      top: '목표 금액과의 차이',
+                      topProps: { color: colors.grey600 },
+                      bottom: `${formatAmount(calculateDifference(isSelectedProduct, form))}원`,
+                      bottomProps: { fontWeight: 'bold', color: colors.blue600 },
+                    }}
+                    onClick={() => {}}
                   />
-                  <ListRow
-                    contents={
-                      <ListRow.Texts
-                        type="2RowTypeA"
-                        top="추천 월 납입 금액"
-                        topProps={{ color: colors.grey600 }}
-                        bottom={`100,000원`}
-                        bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
-                      />
-                    }
+                  <SavingsCardComponent
+                    listRowTextsProps={{
+                      type: '2RowTypeA',
+                      top: '추천 월 납입 금액',
+                      topProps: { color: colors.grey600 },
+                      bottom: `${formatAmount(calculateRecommendedMonthlyAmount(isSelectedProduct, form))}원`,
+                      bottomProps: { fontWeight: 'bold', color: colors.blue600 },
+                    }}
+                    onClick={() => {}}
                   />
 
                   <Spacing size={8} />
@@ -117,38 +112,32 @@ export function SavingsCalculatorPage() {
                     title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>}
                   />
                   <Spacing size={12} />
-
-                  <ListRow
-                    contents={
-                      <ListRow.Texts
-                        type="3RowTypeA"
-                        top={'기본 정기적금'}
-                        topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                        middle={`연 이자율: 3.2%`}
-                        middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                        bottom={`100,000원 ~ 500,000원 | 12개월`}
-                        bottomProps={{ fontSize: 13, color: colors.grey600 }}
-                      />
-                    }
-                    onClick={() => {}}
-                  />
-                  <ListRow
-                    contents={
-                      <ListRow.Texts
-                        type="3RowTypeA"
-                        top={'고급 정기적금'}
-                        topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                        middle={`연 이자율: 2.8%`}
-                        middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                        bottom={`50,000원 ~ 1,000,000원 | 24개월`}
-                        bottomProps={{ fontSize: 13, color: colors.grey600 }}
-                      />
-                    }
-                    onClick={() => {}}
-                  />
+                  {filterdRecommendedSavingsProducts.slice(0, 2).map(product => (
+                    <SavingsCardComponent
+                      key={product.id}
+                      isSelected={isSelectedProduct?.id === product.id}
+                      listRowTextsProps={{
+                        type: '3RowTypeA',
+                        top: product.name || '',
+                        topProps: { fontSize: 16, fontWeight: 'bold', color: colors.grey900 },
+                        middle: `연 이자율: ${product.annualRate.toString()}%`,
+                        middleProps: { fontSize: 14, color: colors.blue600, fontWeight: 'medium' },
+                        bottom: `${formatAmount(product.minMonthlyAmount)}원 ~ ${formatAmount(
+                          product.maxMonthlyAmount
+                        )}원 | ${product.availableTerms}개월`,
+                        bottomProps: { fontSize: 13, color: colors.grey600 },
+                      }}
+                      onClick={() => {}}
+                    />
+                  ))}
 
                   <Spacing size={40} />
                 </>
+              ) : (
+                <SavingsCardComponent
+                  listRowTextsProps={{ type: '1RowTypeA', top: '상품을 선택해주세요.' }}
+                  onClick={() => {}}
+                />
               ),
             }}
           />
