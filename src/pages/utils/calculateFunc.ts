@@ -1,3 +1,5 @@
+import { CALCULATION } from 'pages/constants';
+
 // 예상 수익 금액
 // 공식: `최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)`
 
@@ -8,7 +10,7 @@ type CalculateExpectedProfitProps = {
 };
 
 const calculateExpectedProfit = ({ monthlyPayment, term, interestRate }: CalculateExpectedProfitProps) => {
-  return monthlyPayment * term * (1 + interestRate * 0.5);
+  return monthlyPayment * term * (1 + interestRate * CALCULATION.INTEREST_RATE_MULTIPLIER);
 };
 
 // 목표 금액과의 차이
@@ -38,7 +40,11 @@ const calculateRecommendedMonthlyPayment = ({
   term,
   interestRate,
 }: CalculateRecommendedMonthlyPaymentProps) => {
-  return Math.round(targetAmount / (term * (1 + interestRate * 0.5)) / 1000) * 1000;
+  return (
+    Math.round(
+      targetAmount / (term * (1 + interestRate * CALCULATION.INTEREST_RATE_MULTIPLIER)) / CALCULATION.ROUNDING_UNIT
+    ) * CALCULATION.ROUNDING_UNIT
+  );
 };
 
 export { calculateExpectedProfit, calculateDifference, calculateRecommendedMonthlyPayment };

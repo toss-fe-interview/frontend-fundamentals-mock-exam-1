@@ -1,19 +1,20 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Border, NavigationBar, Spacing, Tab } from 'tosslib';
 import ProductList from './components/ProductList';
 import ProductFilter from './components/ProductFilter';
 import { Filter, SavingsProduct } from './types';
 import ResultList from './components/ResultList';
+import { TABS, DEFAULT_FILTER, type TabValue } from './constants';
 
 export function SavingsCalculatorPage() {
-  const [filter, setFilter] = useState<Filter>({
-    targetAmount: 0,
-    monthlyPayment: 0,
-    term: 12,
-  });
-  const [selectedTab, setSelectedTab] = useState<string | null>('products');
+  const [filter, setFilter] = useState<Filter>(DEFAULT_FILTER);
+  const [selectedTab, setSelectedTab] = useState<TabValue>(TABS.PRODUCTS);
   const [selectedProduct, setSelectedProduct] = useState<SavingsProduct | undefined>(undefined);
   const [recommendedProducts, setRecommendedProducts] = useState<SavingsProduct[]>([]);
+
+  const handleTabChange = useCallback((value: string | null) => {
+    setSelectedTab(value as TabValue);
+  }, []);
 
   return (
     <>
@@ -27,20 +28,16 @@ export function SavingsCalculatorPage() {
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab
-        onChange={value => {
-          setSelectedTab(value);
-        }}
-      >
-        <Tab.Item value="products" selected={selectedTab === 'products'}>
+      <Tab onChange={handleTabChange}>
+        <Tab.Item value={TABS.PRODUCTS} selected={selectedTab === TABS.PRODUCTS}>
           적금 상품
         </Tab.Item>
-        <Tab.Item value="results" selected={selectedTab === 'results'}>
+        <Tab.Item value={TABS.RESULTS} selected={selectedTab === TABS.RESULTS}>
           계산 결과
         </Tab.Item>
       </Tab>
 
-      {selectedTab === 'products' && (
+      {selectedTab === TABS.PRODUCTS && (
         <ProductList
           filter={filter}
           selectedProduct={selectedProduct}
@@ -48,7 +45,7 @@ export function SavingsCalculatorPage() {
           setRecommendedProducts={setRecommendedProducts}
         />
       )}
-      {selectedTab === 'results' && (
+      {selectedTab === TABS.RESULTS && (
         <ResultList filter={filter} selectedProduct={selectedProduct} recommendedProducts={recommendedProducts} />
       )}
 

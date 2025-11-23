@@ -1,4 +1,5 @@
 import { Filter } from 'pages/types';
+import { INCREMENT_AMOUNTS, SAVINGS_TERMS } from 'pages/constants';
 import formatPrice from 'pages/utils/formatPrice';
 import isNumber from 'pages/utils/isNumber';
 import { Button, SelectBottomSheet, Spacing, TextField } from 'tosslib';
@@ -8,10 +9,8 @@ type ProductFilterProps = {
   setFilter: (filter: Filter) => void;
 };
 
-const INCREMENT_TARGET_AMOUNT_AMOUNTS = [1000000, 100000, 10000];
-
-const incrementTargetAmount = (targetAmount: number, amount: number) => {
-  return targetAmount + amount;
+const incrementAmount = (currentAmount: number, amount: number): number => {
+  return currentAmount + amount;
 };
 
 const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
@@ -38,12 +37,12 @@ const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
           gap: '8px',
         }}
       >
-        {INCREMENT_TARGET_AMOUNT_AMOUNTS.map(amount => (
+        {INCREMENT_AMOUNTS.map(amount => (
           <Button
             key={amount}
             size="small"
             onClick={() => {
-              setFilter({ ...filter, targetAmount: incrementTargetAmount(filter.targetAmount, amount) });
+              setFilter({ ...filter, targetAmount: incrementAmount(filter.targetAmount, amount) });
             }}
           >
             + {formatPrice(amount)}원
@@ -81,12 +80,12 @@ const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
           gap: '8px',
         }}
       >
-        {INCREMENT_TARGET_AMOUNT_AMOUNTS.map(amount => (
+        {INCREMENT_AMOUNTS.map(amount => (
           <Button
             key={amount}
             size="small"
             onClick={() => {
-              setFilter({ ...filter, monthlyPayment: incrementTargetAmount(filter.monthlyPayment, amount) });
+              setFilter({ ...filter, monthlyPayment: incrementAmount(filter.monthlyPayment, amount) });
             }}
           >
             + {formatPrice(amount)}원
@@ -109,9 +108,11 @@ const ProductFilter = ({ filter, setFilter }: ProductFilterProps) => {
         value={filter.term}
         onChange={value => setFilter({ ...filter, term: value })}
       >
-        <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
-        <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
+        {SAVINGS_TERMS.map(term => (
+          <SelectBottomSheet.Option key={term} value={term}>
+            {term}개월
+          </SelectBottomSheet.Option>
+        ))}
       </SelectBottomSheet>
     </>
   );
