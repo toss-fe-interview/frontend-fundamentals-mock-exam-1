@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { CalculationResult, SavingsCalculator, SavingsProductItem } from 'components';
+import { CalculationResult, RecomendSavingsProducts, SavingsCalculator, SavingsProductItem } from 'components';
 import { SavingsProduct } from 'models';
 import { getSavingsProductsQueryOptions } from 'queries';
 import { useState } from 'react';
@@ -55,7 +55,7 @@ export function SavingsCalculatorPage() {
   };
 
   const filteredProducts = filterProducts(data, monthlyPayment, term);
-
+  const largestAnnualRateProduct = filteredProducts.sort((a, b) => b.annualRate - a.annualRate);
   const selectProduct = (id: string) => {
     setSelectedProduct(filteredProducts.find(product => product.id === id) ?? null);
   };
@@ -108,15 +108,22 @@ export function SavingsCalculatorPage() {
       )}
 
       {selectedTab === 'results' && selectedProduct && (
-        <CalculationResult
-          estimatedEarningsAmount={calculateEarningsAmount(selectedProduct, monthlyPayment, term)}
-          differenceFromTargetAmount={calculateDifferenceFromTargetAmount(
-            targetAmount,
-            calculateEarningsAmount(selectedProduct, monthlyPayment, term)
-          )}
-          recommendedMonthlyPayment={calculateRecommendedMonthlyPayment(targetAmount, term, selectedProduct)}
-        />
+        <>
+          <CalculationResult
+            estimatedEarningsAmount={calculateEarningsAmount(selectedProduct, monthlyPayment, term)}
+            differenceFromTargetAmount={calculateDifferenceFromTargetAmount(
+              targetAmount,
+              calculateEarningsAmount(selectedProduct, monthlyPayment, term)
+            )}
+            recommendedMonthlyPayment={calculateRecommendedMonthlyPayment(targetAmount, term, selectedProduct)}
+          />
+          <Spacing size={8} />
+          <Border height={16} />
+          <Spacing size={8} />
+          <RecomendSavingsProducts products={largestAnnualRateProduct} selectedProductId={selectedProduct.id} />
+        </>
       )}
+      <Spacing size={40} />
     </>
   );
 }
