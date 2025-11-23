@@ -1,8 +1,13 @@
 export interface SavingsProduct {
   id: string;
+  /** 적금 상품 이름 */
   name: string;
+  /** 연 이자율 */
   annualRate: number;
+  /** 최소 월 납입액 */
   minMonthlyAmount: number;
+  /** 최대 월 납입액 */
   maxMonthlyAmount: number;
-  availableTemrs: number;
+  /** 저축 기간 */
+  availableTerms: number;
 }
