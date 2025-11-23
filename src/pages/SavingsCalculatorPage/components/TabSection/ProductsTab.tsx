@@ -28,7 +28,6 @@ export function ProductsTab(props: ProductsTabProps) {
 
   const handleProductClick = (productId: string) => {
     props.onProductIdChange(productId);
-    // TODO: 선택 상품 오른쪽 체크표시
   };
 
   if (!filterdProducts || filterdProducts.length === 0) {
@@ -52,7 +51,7 @@ export function ProductsTab(props: ProductsTabProps) {
                 bottomProps={{ fontSize: 13, color: colors.grey600 }}
               />
             }
-            right={<Assets.Icon name="icon-check-circle-green" />}
+            right={props.selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : null}
             onClick={() => handleProductClick(product.id)}
           />
         );

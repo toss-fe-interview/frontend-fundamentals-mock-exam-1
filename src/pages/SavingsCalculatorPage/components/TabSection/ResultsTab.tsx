@@ -94,7 +94,7 @@ export function ResultsTab(props: ResultsTabProps) {
                 bottomProps={{ fontSize: 13, color: colors.grey600 }}
               />
             }
-            right={<Assets.Icon name="icon-check-circle-green" />}
+            right={props.selectedProductId === product.id ? <Assets.Icon name="icon-check-circle-green" /> : null}
             onClick={() => handleProductClick(product.id)}
           />
         );
