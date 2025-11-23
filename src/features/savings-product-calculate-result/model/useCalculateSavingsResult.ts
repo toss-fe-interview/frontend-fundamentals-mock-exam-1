@@ -1,0 +1,31 @@
+import { savingsInputAtom } from '@/features/savings-product-input/model/savingsInput.atoms';
+import { selectedSavingsProductAtom } from '@/features/savings-product-select/model/selectedSavingsProduct.atom';
+import { useAtomValue } from 'jotai';
+import { useMemo } from 'react';
+
+export const useCalculateSavingsResult = () => {
+  const selectedSavingsProduct = useAtomValue(selectedSavingsProductAtom);
+  const { goalAmount, monthlyAmount, availableTerms } = useAtomValue(savingsInputAtom);
+
+  const result = useMemo(() => {
+    if (selectedSavingsProduct === null || goalAmount === null || monthlyAmount === null) return null;
+
+    /** 예상 수익 금액 */
+    const expectedReturnAmount = monthlyAmount * availableTerms * (1 + selectedSavingsProduct.annualRate * 0.5);
+
+    /** 목표 금액과의 차이 */
+    const goalGap = goalAmount - expectedReturnAmount;
+
+    /** 추천 월 납입 금액 - 1000원 단위 반올림 */
+    const recommendMonthlyAmount =
+      Math.round(((goalAmount / availableTerms) * (1 + selectedSavingsProduct.annualRate * 0.5)) / 1000) * 1000;
+
+    return {
+      expectedReturnAmount,
+      goalGap,
+      recommendMonthlyAmount,
+    };
+  }, [selectedSavingsProduct, goalAmount, monthlyAmount, availableTerms]);
+
+  return result;
+};
