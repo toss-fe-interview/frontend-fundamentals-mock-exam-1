@@ -5,9 +5,13 @@ import {
   SelectBottomSheet,
   Spacing,
   Tab,
+  ListHeader,
+  ListRow,
   TextField,
 } from 'tosslib'
 import { ProductList } from '@/components/ProductList'
+import { CalculationResult } from '@/components/CalculationResult'
+import { ProductRecommendation } from '@/components/ProductRecommendation'
 import { useSavingsProductsQuery } from '@/queries/useSavingsProductsQuery'
 import { useNumericInput } from '@/hooks/useNumericInput'
 import { useProductFiltering } from '@/hooks/useProductFiltering'
@@ -92,7 +96,31 @@ export function SavingsCalculatorPage() {
       )}
       {selectedTab === 'results' && (
         <>
-         // TODO: 계산 결과 표시
+          <CalculationResult 
+            selectedSavingsProduct={selectedProduct}
+            targetAmount={targetAmount.value} 
+            monthlyPayment={monthlyPayment.value} 
+            savingPeriod={savingPeriod} 
+          />
+
+          <Border height={16} />
+          <Spacing size={8} />
+
+          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
+          <Spacing size={12} />
+
+          {targetAmount.value && monthlyPayment.value && savingPeriod ? (
+            <ProductRecommendation 
+              savingsProducts={savingsProducts ?? []}
+              selectedSavingsProduct={selectedProduct}
+              targetAmount={targetAmount.value}
+              savingPeriod={savingPeriod}
+            />
+          ) : (
+            <ListRow contents={<ListRow.Texts type="1RowTypeA" top="목표 금액, 월 납입액, 저축 기간을 입력해주세요." />} />
+          )}
+
+          <Spacing size={40} />
         </>
       )}
     </>

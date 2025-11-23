@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import type { SavingsProductType } from '@/types'
 
-export function useProductSelection(filteredProducts: SavingsProductType[]) {
+export function useProductSelection() {
   const [selectedProduct, setSelectedProduct] = useState<SavingsProductType | null>(null)
 
   const selectProduct = useCallback((product: SavingsProductType) => {
@@ -12,18 +12,6 @@ export function useProductSelection(filteredProducts: SavingsProductType[]) {
       return product
     })
   }, [])
-
-  useEffect(() => {
-    if (selectedProduct) {
-      const isStillAvailable = filteredProducts.some(
-        (product) => product.id === selectedProduct.id
-      )
-      
-      if (!isStillAvailable) {
-        setSelectedProduct(null)
-      }
-    }
-  }, [filteredProducts, selectedProduct])
 
   return {
     selectedProduct,
