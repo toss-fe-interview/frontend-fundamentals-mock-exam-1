@@ -26,7 +26,7 @@ export function SavingsProductsPanel(props: SavingsProductsPanelProps) {
   } = props;
 
   if (isLoading) {
-    return <div>상품 목록을 불러오는 중입니다.</div>;
+    return <div>상품 목록을 불러오고 있어요.</div>;
   }
 
   if (error) {
@@ -42,14 +42,14 @@ export function SavingsProductsPanel(props: SavingsProductsPanelProps) {
   }
 
   if (products.length === 0) {
-    return <div>조건에 맞는 적금 상품이 없습니다. 금액이나 기간을 조정해보세요.</div>;
+    return <div>조건에 맞는 적금 상품이 없어요. 금액이나 기간을 조정해 보세요.</div>;
   }
 
   return (
     <div>
       {showSelectionClearedNotice ? (
         <>
-          <div style={{ color: '#0b74de' }}>선택한 상품이 현재 조건에 맞지 않아 선택이 해제되었습니다.</div>
+          <div style={{ color: '#0b74de' }}>선택한 상품이 현재 조건에 맞지 않아 선택이 해제됐어요.</div>
           <Spacing size={8} />
         </>
       ) : null}
