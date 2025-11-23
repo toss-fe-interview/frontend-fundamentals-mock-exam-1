@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { SavingsProductsSection } from 'features/savings/components/SavingsProductsSections';
 import {
-  Assets,
   Border,
   colors,
   ListHeader,
@@ -10,45 +9,9 @@ import {
   Spacing,
   Tab,
   TextField,
-  http,
-  isHttpError,
 } from 'tosslib';
 
-type SavingsProduct = {
-  id: string;
-  name: string;
-  annualRate: number;
-  minMonthlyAmount: number;
-  maxMonthlyAmount: number;
-  availableTerms: number;
-};
-
 export function SavingsCalculatorPage() {
-  const [products, setProducts] = useState<SavingsProduct[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await http.get<SavingsProduct[]>('/api/savings-products');
-        setProducts(response);
-      } catch (e) {
-        if (isHttpError(e)) {
-          setError(e.message);
-        } else {
-          setError('상품을 불러오는 중 오류가 발생했어요.');
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -79,31 +42,7 @@ export function SavingsCalculatorPage() {
       </Tab>
 
       {/* 상품 목록 영역 */}
-      <Spacing size={8} />
-
-      {loading && <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 불러오는 중입니다..." />} />}
-
-      {error && <ListRow contents={<ListRow.Texts type="1RowTypeA" top={error} />} />}
-
-      {!loading &&
-        !error &&
-        products.map(product => (
-          <ListRow
-            key={product.id}
-            contents={
-              <ListRow.Texts
-                type="3RowTypeA"
-                top={product.name}
-                topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-                middle={`연 이자율: ${product.annualRate}%`}
-                middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-                bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
-                bottomProps={{ fontSize: 13, color: colors.grey600 }}
-              />
-            }
-            onClick={() => {}}
-          />
-        ))}
+      <SavingsProductsSection />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
