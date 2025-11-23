@@ -23,11 +23,11 @@ export function useProductFiltering(
   }, [products, monthlyPayment, savingPeriod])
 
   const hasNoResults = filteredProducts.length === 0
-  const isFiltering = Boolean(monthlyPayment && savingPeriod)
+  const isFiltered = Boolean(monthlyPayment && savingPeriod)
 
   return {
     filteredProducts,
     hasNoResults,
-    isFiltering,
+    isFiltered,
   }
 }

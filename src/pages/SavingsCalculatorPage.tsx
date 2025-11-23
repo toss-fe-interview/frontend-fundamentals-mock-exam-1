@@ -28,7 +28,7 @@ export function SavingsCalculatorPage() {
 
   const { data: savingsProducts, isLoading, isError } = useSavingsProductsQuery()
 
-  const { filteredProducts, hasNoResults, isFiltering } = useProductFiltering(
+  const { filteredProducts, hasNoResults, isFiltered } = useProductFiltering(
     savingsProducts,
     monthlyPayment.value,
     savingPeriod
@@ -91,7 +91,7 @@ export function SavingsCalculatorPage() {
           isLoading={isLoading}
           isError={isError}
           hasNoResults={hasNoResults}
-          isFiltering={isFiltering}
+          isFiltered={isFiltered}
         />
       )}
       {selectedTab === 'results' && (

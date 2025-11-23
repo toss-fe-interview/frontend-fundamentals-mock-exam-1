@@ -8,7 +8,7 @@ interface ProductListProps {
   isLoading: boolean
   isError: boolean
   hasNoResults: boolean
-  isFiltering: boolean
+  isFiltered: boolean
 }
 
 export function ProductList({
@@ -18,7 +18,7 @@ export function ProductList({
   isLoading,
   isError,
   hasNoResults,
-  isFiltering,
+  isFiltered,
 }: ProductListProps) {
   if (isLoading) {
     return (
@@ -48,21 +48,23 @@ export function ProductList({
 
   if (hasNoResults) {
     return (
-      <ListRow 
-        contents={
-          <ListRow.Texts 
-            type="2RowTypeA"
-            top="조건에 맞는 상품이 없습니다." 
-            bottom={isFiltering ? "다른 조건으로 검색해보세요." : "월 납입액과 저축 기간을 선택해주세요."}
-          />
-        } 
-      />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+        <ListRow 
+          contents={
+            <ListRow.Texts 
+              type="2RowTypeA"
+              top="조건에 맞는 상품이 없습니다." 
+              bottom="다른 조건으로 검색해보세요."
+            />
+          } 
+        />
+      </div>
     )
   }
 
   return (
     <>
-      {isFiltering && filteredProducts.length > 0 && (
+      {isFiltered && filteredProducts.length > 0 && (
         <ListRow 
           contents={
             <ListRow.Texts 
