@@ -25,7 +25,7 @@ export function ProductsTab(props: ProductsTabProps) {
   };
 
   if (filteredProducts.length === 0) {
-    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="입력하신 조건에 맞는 상품이 없어요." />} />;
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="입력하신 조건에 맞는 상품을 찾지 못했어요." />} />;
   }
 
   return (
