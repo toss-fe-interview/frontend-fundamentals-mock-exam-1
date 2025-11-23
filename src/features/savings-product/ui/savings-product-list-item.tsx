@@ -1,9 +1,15 @@
-import { ListRow, colors } from 'tosslib';
+import { ListRow, colors, Assets } from 'tosslib';
 import { formatCurrency } from 'shared/utils/formatter';
 
 import type { SavingsProduct } from 'entities/savings-product/model';
 
-export const SavingsProductListItem = (savingsProduct: SavingsProduct) => {
+interface SavingsProductListItemProps {
+  savingsProduct: SavingsProduct;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export const SavingsProductListItem = ({ savingsProduct, isSelected, onSelect }: SavingsProductListItemProps) => {
   const { name, annualRate, minMonthlyAmount, maxMonthlyAmount, availableTerms } = savingsProduct;
 
   return (
@@ -19,8 +25,8 @@ export const SavingsProductListItem = (savingsProduct: SavingsProduct) => {
           bottomProps={{ fontSize: 13, color: colors.grey600 }}
         />
       }
-      // right={<Assets.Icon name="icon-check-circle-green" />}
-      onClick={() => {}}
+      right={isSelected ? <Assets.Icon name="icon-check-circle-green" /> : null}
+      onClick={onSelect}
     />
   );
 };

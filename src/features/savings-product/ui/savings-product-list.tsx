@@ -8,9 +8,16 @@ import type { SavingsProduct } from 'entities/savings-product/model';
 interface SavingsProductListProps {
   monthlyAmount: number;
   term: number;
+  selectedSavingsProduct: SavingsProduct | null;
+  onSelect: (savingsProduct: SavingsProduct) => void;
 }
 
-export const SavingsProductList = ({ monthlyAmount, term }: SavingsProductListProps) => {
+export const SavingsProductList = ({
+  monthlyAmount,
+  term,
+  selectedSavingsProduct,
+  onSelect,
+}: SavingsProductListProps) => {
   const [savingsProducts, setSavingsProducts] = useState<SavingsProduct[]>([]);
 
   useEffect(() => {
@@ -35,8 +42,14 @@ export const SavingsProductList = ({ monthlyAmount, term }: SavingsProductListPr
         margin: 0;
       `}
     >
-      {filteredSavingsProducts.map(product => (
-        <li key={product.id}>{SavingsProductListItem(product)}</li>
+      {filteredSavingsProducts.map(savingsProduct => (
+        <li key={savingsProduct.id}>
+          <SavingsProductListItem
+            savingsProduct={savingsProduct}
+            isSelected={selectedSavingsProduct?.id === savingsProduct.id}
+            onSelect={() => onSelect(savingsProduct)}
+          />
+        </li>
       ))}
     </ul>
   );
