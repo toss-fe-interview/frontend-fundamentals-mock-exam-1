@@ -19,8 +19,9 @@ module.exports = {
     'plugin:@typescript-eslint/recommended',
     'eslint-config-prettier',
     'plugin:react/recommended',
+    'plugin:jsx-a11y/recommended',
   ],
-  plugins: ['@typescript-eslint', 'import', 'prettier', 'react', 'react-hooks'],
+  plugins: ['@typescript-eslint', 'import', 'prettier', 'react', 'react-hooks', 'jsx-a11y'],
   settings: { react: { version: 'detect' } },
 
   rules: {
@@ -107,6 +108,7 @@ module.exports = {
     'no-var': 'error',
     curly: ['error', 'all'],
     eqeqeq: ['error', 'always', { null: 'ignore' }],
+    'arrow-body-style': ['error', 'always'],
     'import/no-duplicates': 'error',
 
     'react/prop-types': 'off',
@@ -126,5 +128,7 @@ module.exports = {
         ignore: ['css'],
       },
     ],
+
+    'jsx-a11y/control-has-associated-label': 'error',
   },
 };
