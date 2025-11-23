@@ -10,7 +10,6 @@ interface ProductsTabProps {
 
 export function ProductsTab(props: ProductsTabProps) {
   const { watch } = useFormContext<FormValues>();
-  const targetAmount = watch('targetAmount');
   const monthlyAmount = watch('monthlyAmount');
   const savingTerms = watch('savingTerms');
 

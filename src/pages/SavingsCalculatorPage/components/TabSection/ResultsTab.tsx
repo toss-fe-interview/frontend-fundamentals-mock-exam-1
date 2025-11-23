@@ -10,25 +10,33 @@ interface ResultsTabProps {
 
 export function ResultsTab(props: ResultsTabProps) {
   const { watch } = useFormContext<FormValues>();
-  const targetAmount = watch('targetAmount');
-  const monthlyAmount = watch('monthlyAmount');
+  const targetAmount = watch('targetAmount') || 0;
+  const monthlyAmount = watch('monthlyAmount') || 0;
   const savingTerms = watch('savingTerms');
 
-  const { sortedProducts } = useGetSavingsProducts();
+  const { data, sortedProducts } = useGetSavingsProducts();
 
-  const expectedProfit = 0;
-  const diffFromTarget = 0;
-  const recommendedMonthlyPayment = 0;
+  if (!props.selectedProductId) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />;
+  }
+
+  const selectedProduct = data?.find(product => product.id === props.selectedProductId);
+
+  if (!selectedProduct) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 조회할 수 없어요." />} />;
+  }
+
+  const expectedProfit = monthlyAmount * savingTerms * (1 + selectedProduct.annualRate * 0.5);
+
+  const diffFromTarget = targetAmount - expectedProfit;
+
+  const recommendedMonthlyPayment = targetAmount / (savingTerms * (1 + selectedProduct.annualRate * 0.5));
 
   const recommendedProducts = sortedProducts;
 
   const handleProductClick = (productId: string) => {
     props.onProductIdChange(productId);
   };
-
-  if (!props.selectedProductId) {
-    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />;
-  }
 
   if (!recommendedProducts) {
     return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="조건에 맞는 상품이 없어요." />} />;
@@ -55,7 +63,7 @@ export function ResultsTab(props: ResultsTabProps) {
             type="2RowTypeA"
             top="목표 금액과의 차이"
             topProps={{ color: colors.grey600 }}
-            bottom={`-${diffFromTarget.toLocaleString()}원`}
+            bottom={`${diffFromTarget.toLocaleString()}원`}
             bottomProps={{ fontWeight: 'bold', color: colors.blue600 }}
           />
         }
