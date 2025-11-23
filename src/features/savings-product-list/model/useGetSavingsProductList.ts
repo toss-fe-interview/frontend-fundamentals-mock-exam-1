@@ -1,4 +1,4 @@
-import { useGetSavingsProducts } from '@/entities/savings-product/model/queries/useGetSavingsProducts';
+import { useGetSavingsProducts } from '@/entities/savings-product/model/useGetSavingsProducts';
 import { savingsInputAtom } from '@/features/savings-product-input/model/savingsInput.atoms';
 import { useAtomValue } from 'jotai';
 
