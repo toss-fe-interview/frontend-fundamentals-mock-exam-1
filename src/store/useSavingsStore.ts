@@ -41,7 +41,10 @@ export const useSavingsStore = create<SavingsStore>(set => ({
   resetInput: () => set({ input: INITIAL_INPUT }),
 
   selectedProduct: null,
-  selectProduct: product => set({ selectedProduct: product }),
+  selectProduct: product =>
+    set(state => ({
+      selectedProduct: state.selectedProduct?.id === product.id ? null : product,
+    })),
   clearSelection: () => set({ selectedProduct: null }),
 
   activeTab: 'products',
