@@ -1,4 +1,4 @@
-import { useSavingsProductsQuery } from 'api/products';
+import { useState } from 'react';
 import {
   Assets,
   Border,
@@ -11,9 +11,25 @@ import {
   Tab,
   TextField,
 } from 'tosslib';
+import { useSavingsProductsQuery } from 'api/products';
+import { formatKoreanWon, parseKoreanWon } from 'utils/format';
 
 export function SavingsCalculatorPage() {
   const { data: products } = useSavingsProductsQuery();
+
+  const [goalAmount, setGoalAmount] = useState('');
+  const [monthlyAmount, setMonthlyAmount] = useState('');
+  const [term, setTerm] = useState(12);
+
+  const monthlyAmountNumber = parseKoreanWon(monthlyAmount);
+
+  const filteredProducts = products?.filter(product => {
+    const isMonthlyAmountValid =
+      monthlyAmountNumber >= product.minMonthlyAmount && monthlyAmountNumber <= product.maxMonthlyAmount;
+    const isTermValid = product.availableTerms === term;
+
+    return monthlyAmount === '' || (isMonthlyAmountValid && isTermValid);
+  });
 
   return (
     <>
@@ -21,11 +37,28 @@ export function SavingsCalculatorPage() {
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        value={goalAmount}
+        onChange={e => setGoalAmount(formatKoreanWon(e.target.value))}
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        value={monthlyAmount}
+        onChange={e => setMonthlyAmount(formatKoreanWon(e.target.value))}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={term}
+        onChange={value => setTerm(value)}
+      >
         <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
@@ -44,7 +77,7 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      {products?.map((product, i) => (
+      {filteredProducts?.map((product, i) => (
         <ListRow
           key={i}
           contents={
