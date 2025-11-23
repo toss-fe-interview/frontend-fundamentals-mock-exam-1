@@ -25,28 +25,28 @@ export function RecommendedProductsArea(props: {
     props.onProductIdChange(productId);
   };
 
+  if (recommendedProducts.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <Border height={16} />
       <Spacing size={8} />
 
-      {recommendedProducts.length > 0 && (
-        <>
-          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-          <Spacing size={12} />
+      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
+      <Spacing size={12} />
 
-          {recommendedProducts.map(product => {
-            return (
-              <ProductRow
-                key={product.id}
-                product={product}
-                checked={props.selectedProductId === product.id}
-                onClick={() => handleProductClick(product.id)}
-              />
-            );
-          })}
-        </>
-      )}
+      {recommendedProducts.map(product => {
+        return (
+          <ProductRow
+            key={product.id}
+            product={product}
+            checked={props.selectedProductId === product.id}
+            onClick={() => handleProductClick(product.id)}
+          />
+        );
+      })}
 
       <Spacing size={40} />
     </>

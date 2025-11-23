@@ -12,7 +12,7 @@ export const filterProducts = ({
   return products.filter(product => {
     const isMonthlyAmountFiltered =
       monthlyAmount === undefined ||
-      (product.minMonthlyAmount < monthlyAmount && product.maxMonthlyAmount > monthlyAmount);
+      (product.minMonthlyAmount <= monthlyAmount && product.maxMonthlyAmount >= monthlyAmount);
 
     const isSavingTermsFiltered = savingTerms === product.availableTerms;
 
