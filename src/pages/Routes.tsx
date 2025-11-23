@@ -1,10 +1,10 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
-import { SavingsCalculatorPage } from './SavingsCalculatorPage';
+import { SavingsCalculator } from './index';
 
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <SavingsCalculatorPage />,
+    element: <SavingsCalculator />,
   },
   {
     path: '*',
