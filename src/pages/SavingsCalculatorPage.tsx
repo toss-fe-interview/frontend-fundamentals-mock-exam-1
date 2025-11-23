@@ -74,6 +74,15 @@ export function SavingsCalculatorPage() {
     setUserInput(next);
   };
 
+  const handleChangeSelection = (id: string | null) => {
+    if (id === selectedProductId) {
+      setSelectedProductId(null);
+      return;
+    }
+    setSelectedProductId(id);
+    setShowSelectionClearedNotice(false);
+  };
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -106,7 +115,7 @@ export function SavingsCalculatorPage() {
         products={filteredProducts}
         filterStatus={filterStatus}
         selectedProductId={selectedProductId}
-        onChangeSelection={setSelectedProductId}
+        onChangeSelection={handleChangeSelection}
         isLoading={isLoading}
         error={error}
         onRetry={refetch}
