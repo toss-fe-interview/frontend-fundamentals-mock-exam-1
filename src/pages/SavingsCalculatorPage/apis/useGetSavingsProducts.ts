@@ -9,8 +9,7 @@ export function useGetSavingsProducts() {
   });
 
   return {
-    // TODO: 프로덕트 연이자율 높은 순으로 정렬
-    sortedProducts: query.data,
+    sortedProducts: query.data?.sort((a, b) => b.annualRate - a.annualRate),
     ...query,
   };
 }

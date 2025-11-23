@@ -16,18 +16,28 @@ export function ProductsTab(props: ProductsTabProps) {
 
   const { sortedProducts } = useGetSavingsProducts();
 
+  const filterdProducts = sortedProducts?.filter(product => {
+    const isMonthlyAmountFiltered =
+      monthlyAmount === undefined ||
+      (product.minMonthlyAmount < monthlyAmount && product.maxMonthlyAmount > monthlyAmount);
+
+    const isSavingTermsFiltered = savingTerms === product.availableTerms;
+
+    return isMonthlyAmountFiltered && isSavingTermsFiltered;
+  });
+
   const handleProductClick = (productId: string) => {
     props.onProductIdChange(productId);
     // TODO: 선택 상품 오른쪽 체크표시
   };
 
-  if (!sortedProducts) {
-    return null;
+  if (!filterdProducts || filterdProducts.length === 0) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="입력하신 조건에 맞는 상품이 없어요." />} />;
   }
 
   return (
     <>
-      {sortedProducts.map(product => {
+      {filterdProducts.map(product => {
         return (
           <ListRow
             key={product.id}
