@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 
-interface SavingsForm {
+export interface SavingsForm {
   goalAmount?: number;
   monthlyAmount?: number;
   term?: 6 | 12 | 24;
