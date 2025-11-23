@@ -1,17 +1,18 @@
-import { SavingsProduct } from 'pages/types';
+import { Filter, SavingsProduct } from 'pages/types';
 import { Border, ListHeader, Spacing } from 'tosslib';
 import RecommendProducts from './components/RecommendProducts';
 import CalculateResult from './components/CalculateResult';
 
 type ResultListProps = {
+  filter: Filter;
   selectedProduct?: SavingsProduct;
 };
 
-const ResultList = ({ selectedProduct }: ResultListProps) => {
+const ResultList = ({ filter, selectedProduct }: ResultListProps) => {
   return (
     <>
       {/* 계산 결과 */}
-      <CalculateResult selectedProduct={selectedProduct} />
+      <CalculateResult filter={filter} selectedProduct={selectedProduct} />
 
       <Spacing size={8} />
       <Border height={16} />
