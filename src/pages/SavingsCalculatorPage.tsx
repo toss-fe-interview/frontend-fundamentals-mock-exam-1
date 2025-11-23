@@ -1,7 +1,10 @@
+import { useState, useEffect } from 'react';
 import {
   Assets,
   Border,
   colors,
+  http,
+  isHttpError,
   ListHeader,
   ListRow,
   NavigationBar,
@@ -11,7 +14,47 @@ import {
   TextField,
 } from 'tosslib';
 
+interface SavingsProduct {
+  id: string;
+  name: string;
+  annualRate: number;
+  minMonthlyAmount: number;
+  maxMonthlyAmount: number;
+  availableTerms: number;
+}
+
 export function SavingsCalculatorPage() {
+  const [products, setProducts] = useState<SavingsProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const getProducts = async () => {
+    let products: SavingsProduct[] = [];
+    let isLoading = true;
+
+    try {
+      const response = await http.get<SavingsProduct[]>('/api/savings-products');
+      products = response;
+    } catch (e) {
+      if (isHttpError(e)) {
+        console.error(e.message);
+      }
+    } finally {
+      isLoading = false;
+    }
+
+    return { products, isLoading };
+  };
+
+  useEffect(() => {
+    const syncProducts = async () => {
+      const { products, isLoading } = await getProducts();
+      setProducts(products);
+      setIsLoading(isLoading);
+    };
+
+    syncProducts();
+  }, []);
+
   return (
     <>
       <NavigationBar title="적금 계산기" />
@@ -41,37 +84,27 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 3.2%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'100,000원 ~ 500,000원 | 12개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        right={<Assets.Icon name="icon-check-circle-green" />}
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 2.8%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'50,000원 ~ 1,000,000원 | 24개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
-      />
+      {products.map(product => (
+        <ListRow
+          key={product.id}
+          contents={
+            <ListRow.Texts
+              type="3RowTypeA"
+              top={product.name}
+              topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
+              middle={`연 이자율: ${product.annualRate}%`}
+              middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
+              bottom={`${product.minMonthlyAmount.toLocaleString()}원 ~ ${product.maxMonthlyAmount.toLocaleString()}원 | ${product.availableTerms}개월`}
+              bottomProps={{ fontSize: 13, color: colors.grey600 }}
+            />
+          }
+          // @TOOD: 선택 기능 구현하여 조건부로 right 아이콘 표시
+          right={<Assets.Icon name="icon-check-circle-green" />}
+          onClick={() => {}}
+        />
+      ))}
 
-      {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
+      {/* @TODO: 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
 
       <ListRow
