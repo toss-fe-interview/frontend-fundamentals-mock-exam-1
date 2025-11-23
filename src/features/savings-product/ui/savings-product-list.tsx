@@ -5,7 +5,12 @@ import { SavingsProductListItem } from './savings-product-list-item';
 
 import type { SavingsProduct } from 'entities/savings-product/model';
 
-export const SavingsProductList = () => {
+interface SavingsProductListProps {
+  monthlyAmount: number;
+  term: number;
+}
+
+export const SavingsProductList = ({ monthlyAmount, term }: SavingsProductListProps) => {
   const [savingsProducts, setSavingsProducts] = useState<SavingsProduct[]>([]);
 
   useEffect(() => {
@@ -15,6 +20,13 @@ export const SavingsProductList = () => {
     })();
   }, []);
 
+  const filteredSavingsProducts = savingsProducts.filter(product => {
+    const isAmountValid = product.minMonthlyAmount < monthlyAmount && monthlyAmount < product.maxMonthlyAmount;
+    const isTermValid = product.availableTerms === term;
+
+    return isAmountValid && isTermValid;
+  });
+
   return (
     <ul
       css={css`
@@ -23,7 +35,7 @@ export const SavingsProductList = () => {
         margin: 0;
       `}
     >
-      {savingsProducts.map(product => (
+      {filteredSavingsProducts.map(product => (
         <li key={product.id}>{SavingsProductListItem(product)}</li>
       ))}
     </ul>
