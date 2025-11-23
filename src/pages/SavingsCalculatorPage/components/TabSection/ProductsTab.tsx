@@ -2,6 +2,7 @@ import { Assets, colors, ListRow } from 'tosslib';
 import { useGetSavingsProducts } from 'pages/SavingsCalculatorPage/apis/useGetSavingsProducts';
 import { FormValues } from 'pages/SavingsCalculatorPage/types/Form';
 import { useFormContext } from 'react-hook-form';
+import { filterProducts } from 'pages/SavingsCalculatorPage/models/filterSavingsProducts';
 
 interface ProductsTabProps {
   selectedProductId: string | null;
@@ -13,29 +14,23 @@ export function ProductsTab(props: ProductsTabProps) {
   const monthlyAmount = watch('monthlyAmount');
   const savingTerms = watch('savingTerms');
 
-  const { sortedProducts } = useGetSavingsProducts();
+  const { data } = useGetSavingsProducts();
 
-  const filterdProducts = sortedProducts?.filter(product => {
-    const isMonthlyAmountFiltered =
-      monthlyAmount === undefined ||
-      (product.minMonthlyAmount < monthlyAmount && product.maxMonthlyAmount > monthlyAmount);
+  const sortedProducts = data ? [...data].sort((a, b) => b.annualRate - a.annualRate) : undefined;
 
-    const isSavingTermsFiltered = savingTerms === product.availableTerms;
-
-    return isMonthlyAmountFiltered && isSavingTermsFiltered;
-  });
+  const filteredProducts = filterProducts({ products: sortedProducts || [], monthlyAmount, savingTerms });
 
   const handleProductClick = (productId: string) => {
     props.onProductIdChange(productId);
   };
 
-  if (!filterdProducts || filterdProducts.length === 0) {
+  if (filteredProducts.length === 0) {
     return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="입력하신 조건에 맞는 상품이 없어요." />} />;
   }
 
   return (
     <>
-      {filterdProducts.map(product => {
+      {filteredProducts.map(product => {
         return (
           <ListRow
             key={product.id}

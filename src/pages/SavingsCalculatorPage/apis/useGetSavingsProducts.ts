@@ -3,15 +3,10 @@ import { http, isHttpError } from 'tosslib';
 import { SavingsProduct } from '../types/SavingsProduct';
 
 export function useGetSavingsProducts() {
-  const query = useQuery({
+  return useQuery({
     queryKey: ['getSavingsProduct'],
     queryFn: getSavingsProducts,
   });
-
-  return {
-    sortedProducts: query.data?.sort((a, b) => b.annualRate - a.annualRate),
-    ...query,
-  };
 }
 
 const getSavingsProducts = async () => {
