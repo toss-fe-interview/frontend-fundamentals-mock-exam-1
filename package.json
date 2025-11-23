@@ -3,13 +3,16 @@
   "private": true,
   "packageManager": "yarn@4.6.0",
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "test": "vitest"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@tanstack/react-query": "^5.90.10",
     "react": "^18",
     "react-dom": "^18",
+    "react-error-boundary": "^6.0.0",
     "react-router-dom": "^7.1.1",
     "tosslib": "file:./tosslib.tgz"
   },
@@ -30,6 +33,12 @@
     "prettier": "^3.4.2",
     "typescript": "~5.7.2",
     "vite": "^6.0.6",
-    "vite-tsconfig-paths": "^5.1.4"
-  }
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.0.13"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Edge versions",
+    "node 22"
+  ]
 }
