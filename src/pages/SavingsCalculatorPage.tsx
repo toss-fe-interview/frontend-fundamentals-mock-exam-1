@@ -5,6 +5,9 @@ import { formatAmount } from 'utils/utils';
 import { SwitchComponent, TabsComponent } from 'components/shared';
 import { useTabsHooks } from 'hooks/shared/use-tabs-hooks';
 import { SavingsForm } from 'components/savings/savings-form';
+import { savingsFormAtom } from 'store/client/savings/savings-form-atom';
+
+import { useAtomValue } from 'jotai';
 const tabs = [
   { label: '적금 상품', value: 'products' },
   { label: '계산 결과', value: 'results' },
@@ -13,6 +16,7 @@ const tabs = [
 export function SavingsCalculatorPage() {
   const { data: savingsProducts } = useSavingsProducts();
   const { selectedTab, handleTabChange } = useTabsHooks<'products' | 'results'>('products');
+  const form = useAtomValue(savingsFormAtom);
 
   return (
     <>
