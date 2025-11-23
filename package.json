@@ -3,13 +3,16 @@
   "private": true,
   "packageManager": "yarn@4.6.0",
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "lint": "eslint src --fix"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@tanstack/react-query": "^5.90.10",
     "react": "^18",
     "react-dom": "^18",
+    "react-error-boundary": "^6.0.0",
     "react-router-dom": "^7.1.1",
     "tosslib": "file:./tosslib.tgz"
   },
