@@ -27,6 +27,10 @@ export function SavingsCalculatorPage() {
   const [products, setProducts] = useState<SavingsProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const [goalAmount, setGoalAmount] = useState<number | null>(null);
+  const [monthlyAmount, setMonthlyAmount] = useState<number | null>(null);
+  const [term, setTerm] = useState(12);
+
   const getProducts = async () => {
     let products: SavingsProduct[] = [];
     let isLoading = true;
@@ -46,14 +50,26 @@ export function SavingsCalculatorPage() {
   };
 
   useEffect(() => {
+    const getFilteredProducts = (products: SavingsProduct[]) => {
+      return products.filter(product => {
+        return (
+          product.availableTerms === term &&
+          (monthlyAmount === null
+            ? true
+            : monthlyAmount >= product.minMonthlyAmount && monthlyAmount <= product.maxMonthlyAmount)
+        );
+      });
+    };
+
     const syncProducts = async () => {
       const { products, isLoading } = await getProducts();
-      setProducts(products);
+      setProducts(getFilteredProducts(products));
       setIsLoading(isLoading);
     };
 
+    // 데이터를 가져오는 로직과 필터링하는 로직은 effect를 분리해야 할듯
     syncProducts();
-  }, []);
+  }, [monthlyAmount, term]);
 
   return (
     <>
@@ -61,11 +77,26 @@ export function SavingsCalculatorPage() {
 
       <Spacing size={16} />
 
-      <TextField label="목표 금액" placeholder="목표 금액을 입력하세요" suffix="원" />
+      <TextField
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
+        onChange={e => setGoalAmount(Number(e.target.value))}
+      />
       <Spacing size={16} />
-      <TextField label="월 납입액" placeholder="희망 월 납입액을 입력하세요" suffix="원" />
+      <TextField
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
+        onChange={e => setMonthlyAmount(Number(e.target.value))}
+      />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={12} onChange={() => {}}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={term}
+        onChange={term => setTerm(term)}
+      >
         <SelectBottomSheet.Option value={6}>6개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
         <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
