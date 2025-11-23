@@ -4,15 +4,16 @@ import { Spacing, Tab } from 'tosslib';
 import { ProductsTab } from './ProductsTab';
 import { ResultsTab } from './ResultsTab';
 
-import { TabItem, TabValue } from '../../types/Tab';
+import { TAB, TabItem, TabValue } from '../../types/Tab';
 
 export function TabSection() {
   const [activeTab, setActiveTab] = useState<TabValue>('products');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const handleTabChange = (tab: string) => {
-    // TODO: 타입체크
-    setActiveTab(tab as TabValue);
+    if (tab === TAB.PRODUCTS || tab === TAB.RESULTS) {
+      setActiveTab(tab);
+    }
   };
 
   const handleProductIdChange = (productId: string) => {

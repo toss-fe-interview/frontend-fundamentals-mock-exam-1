@@ -1,4 +1,9 @@
-export type TabValue = 'products' | 'results';
+export const TAB = {
+  PRODUCTS: 'products',
+  RESULTS: 'results',
+} as const;
+
+export type TabValue = (typeof TAB)[keyof typeof TAB];
 
 export type TabItem = {
   label: string;
