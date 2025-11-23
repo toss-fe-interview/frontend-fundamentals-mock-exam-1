@@ -29,7 +29,7 @@
 
 <br>
 
-> - [ ] 4. 계산 결과 탭 만들기
+> - [x] 4. 계산 결과 탭 만들기
 - CalculationResult 컴포넌트 분리
 - 예상 수익 금액 로직 추가: 최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)
 - 목표 금액과의 차이: 목표 금액과의 차이 = 목표 금액 - 예상 수익 금액
@@ -45,3 +45,19 @@
 <br>
 
 ## 추가 개선사항
+1. 필터링 된 적금 상품 내 선택된 상품 미노출 시 계산 결과 초기화 로직 추가
+- 선택된 상품이 필터링 이후 목록에서 사라지면 추천 결과의 기준이 사라지므로, 선택된 상품이 유효하지 않을 때 계산 결과를 초기화하는 처리를 추가했습니다.
+
+```tsx
+ useEffect(() => {
+    if (selectedProduct) {
+      const isStillAvailable = filteredProducts.some(
+        (product) => product.id === selectedProduct.id
+      )
+      
+      if (!isStillAvailable) {
+        setSelectedProduct(null)
+      }
+    }
+  }, [filteredProducts, selectedProduct])
+  ```
