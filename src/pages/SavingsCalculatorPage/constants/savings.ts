@@ -1,0 +1,3 @@
+export const INTEREST_RATE_COEFFICIENT = 0.5;
+export const THOUSAND_UNIT = 1000;
+export const RECOMMENDED_PRODUCT_COUNT = 2;
