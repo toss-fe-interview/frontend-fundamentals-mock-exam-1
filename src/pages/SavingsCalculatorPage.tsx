@@ -1,15 +1,15 @@
-import { Assets, Border, colors, ListRow, NavigationBar, Spacing, Tab } from 'tosslib';
+import { Border, NavigationBar, Spacing, Tab } from 'tosslib';
 import { useEffect, useMemo, useState } from 'react';
 import type { CalculationResult, FilterStatus, SavingsProduct, UserInput } from '../features/savings-calculator/types';
 import { useSavingsProducts } from '../features/savings-calculator/hooks/useSavingsProducts';
 import { getFilterStatus } from '../features/savings-calculator/domain/getFilterStatus';
 import { filterProducts } from '../features/savings-calculator/domain/filterProducts';
-import { getRecommendedProducts } from '../features/savings-calculator/domain/getRecommendedProducts';
 import { calculateResult } from '../features/savings-calculator/domain/calculateResult';
 import { SavingsInputSection } from '../features/savings-calculator/components/SavingsInputSection';
+import { SavingsProductsPanel } from '../features/savings-calculator/components/SavingsProductsPanel';
 
 export function SavingsCalculatorPage() {
-  const { products } = useSavingsProducts();
+  const { products, isLoading, error, refetch } = useSavingsProducts();
 
   const [userInput, setUserInput] = useState<UserInput>({
     targetAmount: null,
@@ -18,11 +18,10 @@ export function SavingsCalculatorPage() {
   });
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'products' | 'calculation'>('products');
-  const [, setShowSelectionClearedNotice] = useState<boolean>(false);
+  const [showSelectionClearedNotice, setShowSelectionClearedNotice] = useState<boolean>(false);
 
   const filteredProducts: SavingsProduct[] = useMemo(() => filterProducts(products, userInput), [products, userInput]);
-  useMemo<FilterStatus>(() => getFilterStatus(userInput), [userInput]);
-  useMemo<SavingsProduct[]>(() => getRecommendedProducts(filteredProducts), [filteredProducts]);
+  const filterStatus: FilterStatus = useMemo(() => getFilterStatus(userInput), [userInput]);
 
   const selectedProduct: SavingsProduct | null = useMemo(() => {
     if (!selectedProductId) {
@@ -103,34 +102,15 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'기본 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 3.2%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'100,000원 ~ 500,000원 | 12개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        right={<Assets.Icon name="icon-check-circle-green" />}
-        onClick={() => {}}
-      />
-      <ListRow
-        contents={
-          <ListRow.Texts
-            type="3RowTypeA"
-            top={'고급 정기적금'}
-            topProps={{ fontSize: 16, fontWeight: 'bold', color: colors.grey900 }}
-            middle={'연 이자율: 2.8%'}
-            middleProps={{ fontSize: 14, color: colors.blue600, fontWeight: 'medium' }}
-            bottom={'50,000원 ~ 1,000,000원 | 24개월'}
-            bottomProps={{ fontSize: 13, color: colors.grey600 }}
-          />
-        }
-        onClick={() => {}}
+      <SavingsProductsPanel
+        products={filteredProducts}
+        filterStatus={filterStatus}
+        selectedProductId={selectedProductId}
+        onChangeSelection={setSelectedProductId}
+        isLoading={isLoading}
+        error={error}
+        onRetry={refetch}
+        showSelectionClearedNotice={showSelectionClearedNotice}
       />
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
