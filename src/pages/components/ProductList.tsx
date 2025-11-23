@@ -1,7 +1,9 @@
 import useGetData from 'pages/hooks/useGetData';
+import useFilterProducts from 'pages/hooks/useFilterProducts';
+import { API_ENDPOINTS } from 'pages/constants';
 import { Filter, SavingsProduct } from 'pages/types';
 import formatPrice from 'pages/utils/formatPrice';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Assets, colors, ListRow } from 'tosslib';
 
 type ProductListProps = {
@@ -10,43 +12,47 @@ type ProductListProps = {
   setSelectedProduct: (product: SavingsProduct | undefined) => void;
   setRecommendedProducts: (products: SavingsProduct[]) => void;
 };
-const ProductList = ({ filter, selectedProduct, setSelectedProduct, setRecommendedProducts }: ProductListProps) => {
-  const data = useGetData<SavingsProduct[]>('/api/savings-products');
-  const [filteredData, setFilteredData] = useState<SavingsProduct[]>([]);
 
+const ProductList = ({ filter, selectedProduct, setSelectedProduct, setRecommendedProducts }: ProductListProps) => {
+  const { data, isLoading, error } = useGetData<SavingsProduct[]>(API_ENDPOINTS.SAVINGS_PRODUCTS);
+  const { filteredProducts, hasNoResults } = useFilterProducts(data, filter);
+
+  // 추천 상품 목록 업데이트
   useEffect(() => {
-    if (!data || !filter) {
+    setRecommendedProducts(filteredProducts);
+  }, [filteredProducts, setRecommendedProducts]);
+
+  // 선택된 상품 유효성 검증
+  useEffect(() => {
+    if (!selectedProduct) {
       return;
     }
 
-    const filteredByTerm = data.filter(product => product.availableTerms === filter.term);
-
-    const filteredByPayment =
-      filter.monthlyPayment === 0
-        ? filteredByTerm
-        : filteredByTerm.filter(
-            product =>
-              product.minMonthlyAmount <= filter.monthlyPayment && product.maxMonthlyAmount >= filter.monthlyPayment
-          );
-
-    setFilteredData(filteredByPayment);
-    setRecommendedProducts(filteredByPayment);
-
-    const isValidSelectedProduct =
-      selectedProduct && filteredByPayment.some(product => product.id === selectedProduct.id);
+    const isValidSelectedProduct = filteredProducts.some(product => product.id === selectedProduct.id);
 
     if (!isValidSelectedProduct) {
       setSelectedProduct(undefined);
     }
-  }, [data, filter, selectedProduct, setRecommendedProducts, setSelectedProduct]);
+  }, [filteredProducts, selectedProduct, setSelectedProduct]);
 
-  if (!filteredData.length) {
+  // 로딩 상태
+  if (isLoading) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 불러오는 중..." />} />;
+  }
+
+  // 에러 상태
+  if (error) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top={`오류가 발생했습니다: ${error.message}`} />} />;
+  }
+
+  // 결과 없음
+  if (hasNoResults) {
     return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="해당 조건에 맞는 상품이 없습니다." />} />;
   }
 
   return (
     <>
-      {filteredData?.map(product => (
+      {filteredProducts.map(product => (
         <ListRow
           key={product.id}
           contents={
