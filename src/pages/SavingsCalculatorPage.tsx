@@ -1,15 +1,5 @@
-import {
-  Assets,
-  Border,
-  colors,
-  ListHeader,
-  ListRow,
-  NavigationBar,
-  SelectBottomSheet,
-  Spacing,
-  Tab,
-  TextField,
-} from 'tosslib';
+import { Border, NavigationBar, SelectBottomSheet, Spacing, Tab, TextField } from 'tosslib';
+import { SavingsProductList } from 'features/savings-product/ui/savings-product-list';
 
 export function SavingsCalculatorPage() {
   return (
@@ -41,7 +31,9 @@ export function SavingsCalculatorPage() {
         </Tab.Item>
       </Tab>
 
-      <ListRow
+      <SavingsProductList />
+
+      {/* <ListRow
         contents={
           <ListRow.Texts
             type="3RowTypeA"
@@ -69,7 +61,7 @@ export function SavingsCalculatorPage() {
           />
         }
         onClick={() => {}}
-      />
+      /> */}
 
       {/* 아래는 계산 결과 탭 내용이에요. 계산 결과 탭을 구현할 때 주석을 해제해주세요. */}
       {/* <Spacing size={8} />
