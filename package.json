@@ -8,6 +8,9 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@suspensive/react": "^3.15.1",
+    "@tanstack/react-query": "^5.90.10",
+    "es-toolkit": "^1.42.0",
     "react": "^18",
     "react-dom": "^18",
     "react-router-dom": "^7.1.1",
@@ -15,6 +18,7 @@
   },
   "devDependencies": {
     "@hono/vite-dev-server": "^0.18.0",
+    "@types/node": "^24.10.1",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@typescript-eslint/eslint-plugin": "^8.18.2",
