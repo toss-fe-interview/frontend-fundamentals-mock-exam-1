@@ -1,6 +1,6 @@
 import { Assets, colors, ListRow } from 'tosslib';
+import type { SavingsProduct } from '../../../queries/savingsProducts';
 import { formatNumber } from '../../../utils/format';
-import type { SavingsProduct } from '../types';
 import { formatAnnualRate, formatProductBottom } from '../utils';
 import { EmptyListRow } from './EmptyListRow';
 

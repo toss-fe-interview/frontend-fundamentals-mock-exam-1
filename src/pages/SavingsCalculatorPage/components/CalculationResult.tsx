@@ -1,6 +1,6 @@
 import { ListHeader, Spacing } from 'tosslib';
+import type { SavingsProduct } from '../../../queries/savingsProducts';
 import { formatCurrency, formatCurrencyWithSign } from '../../../utils/format';
-import type { SavingsProduct } from '../types';
 import { calculateResult, getRecommendedProducts } from '../utils';
 import { EmptyListRow } from './EmptyListRow';
 import { ProductList } from './ProductList';

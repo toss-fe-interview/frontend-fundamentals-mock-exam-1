@@ -1,1 +1,1 @@
-export type { CalculationResult, SavingsGoal, SavingsProduct, TabType } from './savings';
+export type { CalculationResult, SavingsGoal } from './savings';

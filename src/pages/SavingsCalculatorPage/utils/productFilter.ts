@@ -1,5 +1,5 @@
+import type { SavingsProduct } from '../../../queries/savingsProducts';
 import { RECOMMENDED_PRODUCTS_COUNT } from '../constants/config';
-import type { SavingsProduct } from '../types';
 
 /**
  * 월 납입액이 상품의 범위 내에 있는지 확인
