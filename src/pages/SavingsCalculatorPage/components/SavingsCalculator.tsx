@@ -5,8 +5,9 @@ import { ListRow, NavigationBar, SelectBottomSheet, Spacing, TextField } from 't
 import { TabPanel } from '../../../components/ui/TabPanel';
 import { useAutoFocus } from '../../../hooks/useAutoFocus';
 import { savingsProductsQueries } from '../../../queries/savingsProducts';
-import { formatCurrencyValue, handleNumberInput } from '../../../utils/format';
-import { DEFAULT_INPUT_VALUES, TERM_OPTIONS } from '../constants';
+import { formatCurrencyValue } from '../../../utils/format';
+import { TERM_OPTIONS } from '../constants';
+import { useSavingsInputs } from '../hooks';
 import { filterProducts } from '../utils';
 import { CalculationResult } from './CalculationResult';
 import { ProductList } from './ProductList';
@@ -18,20 +19,12 @@ import { SectionDivider } from './SectionDivider';
  */
 export function SavingsCalculator() {
   const { data: products } = useSuspenseQuery(savingsProductsQueries.all);
-
-  // 입력값 상태
-  const [targetAmount, setTargetAmount] = useState(DEFAULT_INPUT_VALUES.targetAmount);
-  const [monthlyAmount, setMonthlyAmount] = useState(DEFAULT_INPUT_VALUES.monthlyAmount);
-  const [term, setTerm] = useState(DEFAULT_INPUT_VALUES.term);
-
-  // UI 상태
+  const [inputs, inputSetters] = useSavingsInputs();
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-
-  // 목표 금액 입력 필드 자동 포커스
   const targetAmountInputRef = useAutoFocus<HTMLInputElement>();
 
   // 파생 상태
-  const filteredProducts = filterProducts(products, monthlyAmount, term);
+  const filteredProducts = filterProducts(products, inputs.monthlyAmount, inputs.term);
   const selectedProduct = products.find(p => p.id === selectedProductId);
 
   const productSelectionProps = {
@@ -50,19 +43,24 @@ export function SavingsCalculator() {
         label="목표 금액"
         placeholder="목표 금액을 입력하세요"
         suffix="원"
-        value={formatCurrencyValue(targetAmount)}
-        onChange={e => handleNumberInput(e.target.value, setTargetAmount)}
+        value={formatCurrencyValue(inputs.targetAmount)}
+        onChange={inputSetters.setTargetAmount}
       />
       <Spacing size={16} />
       <TextField
         label="월 납입액"
         placeholder="희망 월 납입액을 입력하세요"
         suffix="원"
-        value={formatCurrencyValue(monthlyAmount)}
-        onChange={e => handleNumberInput(e.target.value, setMonthlyAmount)}
+        value={formatCurrencyValue(inputs.monthlyAmount)}
+        onChange={inputSetters.setMonthlyAmount}
       />
       <Spacing size={16} />
-      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={term} onChange={setTerm}>
+      <SelectBottomSheet
+        label="저축 기간"
+        title="저축 기간을 선택해주세요"
+        value={inputs.term}
+        onChange={inputSetters.setTerm}
+      >
         {TERM_OPTIONS.map(option => (
           <SelectBottomSheet.Option key={option.value} value={option.value}>
             {option.label}
@@ -85,9 +83,9 @@ export function SavingsCalculator() {
         <TabPanel.Item value="results" label="계산 결과">
           <CalculationResult
             selectedProduct={selectedProduct}
-            targetAmount={targetAmount}
-            monthlyAmount={monthlyAmount}
-            term={term}
+            targetAmount={inputs.targetAmount}
+            monthlyAmount={inputs.monthlyAmount}
+            term={inputs.term}
             filteredProducts={filteredProducts}
             {...productSelectionProps}
           />
