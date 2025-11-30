@@ -1,5 +1,3 @@
-import { CURRENCY_UNIT, PRODUCT_LABELS } from '../constants/ui';
-
 /**
  * 상품 정보 포맷팅 유틸리티
  */
@@ -9,7 +7,7 @@ import { CURRENCY_UNIT, PRODUCT_LABELS } from '../constants/ui';
  * @example formatAnnualRate(3.5) // "연 이자율: 3.5%"
  */
 export function formatAnnualRate(rate: number): string {
-  return `${PRODUCT_LABELS.annualRate}: ${rate}%`;
+  return `연 이자율: ${rate}%`;
 }
 
 /**
@@ -17,7 +15,7 @@ export function formatAnnualRate(rate: number): string {
  * @example formatMonthlyRange("100,000", "500,000") // "100,000원 ~ 500,000원"
  */
 export function formatMonthlyRange(min: string, max: string): string {
-  return `${min}${CURRENCY_UNIT} ~ ${max}${CURRENCY_UNIT}`;
+  return `${min}원 ~ ${max}원`;
 }
 
 /**
@@ -25,7 +23,7 @@ export function formatMonthlyRange(min: string, max: string): string {
  * @example formatTermMonths(12) // "12개월"
  */
 export function formatTermMonths(term: number): string {
-  return `${term}${PRODUCT_LABELS.term}`;
+  return `${term}개월`;
 }
 
 /**

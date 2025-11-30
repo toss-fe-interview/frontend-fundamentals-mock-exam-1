@@ -1,6 +1,5 @@
 import { ListHeader, Spacing } from 'tosslib';
 import { formatCurrency, formatCurrencyWithSign } from '../../../utils/format';
-import { CALCULATION_LABELS, MESSAGES } from '../constants';
 import type { SavingsProduct } from '../types';
 import { calculateResult, getRecommendedProducts } from '../utils';
 import { EmptyListRow } from './EmptyListRow';
@@ -52,7 +51,7 @@ export function CalculationResult({
   onSelectProduct,
 }: CalculationResultProps) {
   if (!selectedProduct) {
-    return <EmptyListRow message={MESSAGES.selectProduct} />;
+    return <EmptyListRow message="상품을 선택해주세요." />;
   }
 
   // 계산 결과
@@ -65,35 +64,20 @@ export function CalculationResult({
     <>
       <Spacing size={8} />
 
-      <ResultListRow
-        label={CALCULATION_LABELS.expectedAmount}
-        value={formatCurrency(calculationResult.expectedAmount)}
-      />
-      <ResultListRow
-        label={CALCULATION_LABELS.difference}
-        value={formatCurrencyWithSign(calculationResult.difference)}
-      />
-      <ResultListRow
-        label={CALCULATION_LABELS.recommendedAmount}
-        value={formatCurrency(calculationResult.recommendedMonthlyAmount)}
-      />
+      <ResultListRow label="예상 수익 금액" value={formatCurrency(calculationResult.expectedAmount)} />
+      <ResultListRow label="목표 금액과의 차이" value={formatCurrencyWithSign(calculationResult.difference)} />
+      <ResultListRow label="추천 월 납입 금액" value={formatCurrency(calculationResult.recommendedMonthlyAmount)} />
 
       <SectionDivider />
 
-      <ListHeader
-        title={
-          <ListHeader.TitleParagraph fontWeight="bold">
-            {CALCULATION_LABELS.recommendedProducts}
-          </ListHeader.TitleParagraph>
-        }
-      />
+      <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
       <Spacing size={12} />
 
       <ProductList
         products={recommendedProducts}
         selectedProductId={selectedProductId}
         onSelectProduct={onSelectProduct}
-        emptyMessage={MESSAGES.noRecommendations}
+        emptyMessage="추천 상품이 없습니다."
       />
 
       <Spacing size={40} />

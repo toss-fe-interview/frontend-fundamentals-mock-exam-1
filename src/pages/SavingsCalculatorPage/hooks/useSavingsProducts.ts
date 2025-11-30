@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { http, isHttpError } from 'tosslib';
-import { ERROR_MESSAGES } from '../constants';
 import type { SavingsProduct } from '../types';
 
 interface UseSavingsProductsReturn {
@@ -40,9 +39,9 @@ export function useSavingsProducts(): UseSavingsProductsReturn {
         setProducts(data);
       } catch (e) {
         if (isHttpError(e)) {
-          setError(new Error(ERROR_MESSAGES.fetchFailed(e.status)));
+          setError(new Error(`상품 목록 로딩 실패: ${e.status}`));
         } else {
-          setError(new Error(ERROR_MESSAGES.unknown));
+          setError(new Error('알 수 없는 오류가 발생했습니다.'));
         }
         console.error('상품 목록 로딩 실패:', e);
       } finally {

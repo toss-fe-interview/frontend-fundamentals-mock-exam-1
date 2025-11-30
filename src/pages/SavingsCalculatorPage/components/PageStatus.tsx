@@ -1,5 +1,4 @@
 import { ListRow, NavigationBar, Spacing } from 'tosslib';
-import { MESSAGES, PAGE_TITLE } from '../constants';
 
 interface PageStatusProps {
   isLoading: boolean;
@@ -12,9 +11,9 @@ interface PageStatusProps {
 export function PageStatus({ isLoading, error }: PageStatusProps) {
   return (
     <>
-      <NavigationBar title={PAGE_TITLE} />
+      <NavigationBar title="적금 계산기" />
       <Spacing size={16} />
-      <ListRow contents={<ListRow.Texts type="1RowTypeA" top={isLoading ? MESSAGES.loading : error!.message} />} />
+      <ListRow contents={<ListRow.Texts type="1RowTypeA" top={isLoading ? '로딩 중...' : error!.message} />} />
     </>
   );
 }

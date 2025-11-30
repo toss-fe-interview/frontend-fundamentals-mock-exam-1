@@ -4,15 +4,7 @@ import { TabPanel } from '../../components/ui/TabPanel';
 import { useAutoFocus } from '../../hooks/useAutoFocus';
 import { formatCurrencyValue, handleNumberInput } from '../../utils/format';
 import { CalculationResult, PageStatus, ProductList, SectionDivider } from './components';
-import {
-  CURRENCY_UNIT,
-  DEFAULT_INPUT_VALUES,
-  INPUT_LABELS,
-  MESSAGES,
-  PAGE_TITLE,
-  TAB_LABELS,
-  TERM_OPTIONS,
-} from './constants';
+import { DEFAULT_INPUT_VALUES, TERM_OPTIONS } from './constants';
 import { useSavingsProducts } from './hooks';
 import { filterProducts } from './utils';
 
@@ -46,33 +38,28 @@ export function SavingsCalculatorPage() {
 
   return (
     <>
-      <NavigationBar title={PAGE_TITLE} />
+      <NavigationBar title="적금 계산기" />
 
       <Spacing size={16} />
 
       <TextField
         ref={targetAmountInputRef}
-        label={INPUT_LABELS.targetAmount.label}
-        placeholder={INPUT_LABELS.targetAmount.placeholder}
-        suffix={CURRENCY_UNIT}
+        label="목표 금액"
+        placeholder="목표 금액을 입력하세요"
+        suffix="원"
         value={formatCurrencyValue(targetAmount)}
         onChange={e => handleNumberInput(e.target.value, setTargetAmount)}
       />
       <Spacing size={16} />
       <TextField
-        label={INPUT_LABELS.monthlyAmount.label}
-        placeholder={INPUT_LABELS.monthlyAmount.placeholder}
-        suffix={CURRENCY_UNIT}
+        label="월 납입액"
+        placeholder="희망 월 납입액을 입력하세요"
+        suffix="원"
         value={formatCurrencyValue(monthlyAmount)}
         onChange={e => handleNumberInput(e.target.value, setMonthlyAmount)}
       />
       <Spacing size={16} />
-      <SelectBottomSheet
-        label={INPUT_LABELS.term.label}
-        title={INPUT_LABELS.term.title}
-        value={term}
-        onChange={setTerm}
-      >
+      <SelectBottomSheet label="저축 기간" title="저축 기간을 선택해주세요" value={term} onChange={setTerm}>
         {TERM_OPTIONS.map(option => (
           <SelectBottomSheet.Option key={option.value} value={option.value}>
             {option.label}
@@ -84,11 +71,15 @@ export function SavingsCalculatorPage() {
       <SectionDivider />
 
       <TabPanel defaultValue="products">
-        <TabPanel.Item value="products" label={TAB_LABELS.products}>
-          <ProductList products={filteredProducts} {...productSelectionProps} emptyMessage={MESSAGES.noProducts} />
+        <TabPanel.Item value="products" label="적금 상품">
+          <ProductList
+            products={filteredProducts}
+            {...productSelectionProps}
+            emptyMessage="조건에 맞는 상품이 없습니다."
+          />
         </TabPanel.Item>
 
-        <TabPanel.Item value="results" label={TAB_LABELS.results}>
+        <TabPanel.Item value="results" label="계산 결과">
           <CalculationResult
             selectedProduct={selectedProduct}
             targetAmount={targetAmount}
